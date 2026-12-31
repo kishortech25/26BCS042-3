@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c0a91d1] - 2026-12-31 13:01:29 IST
+
+- **Progression**: `962857e` --> `ba42d11` --> `c0a91d1`
+- **Old Commit Hash**: `962857e`
+- **New Commit Hash**: `c0a91d1`
+- **Timestamp (IST)**: `2026-12-31 13:01:29 IST`
+- **Commit Message**: `Animal intake`
+
+### Progression Summary
+Updated `Animal` and `IntakeRecord` models with `identificationDetails`, `assignedEnclosure`, and `copyWith`.
+Enhanced `AnimalIntakeForm` with unique shelter ID validation, source, arrival condition, enclosure, and staff fields.
+Added an Intake Animal FAB to `AnimalsScreen` and confirmed care-status updates plus intake details in `AnimalDetailScreen`.
+Included the updated keylogger session logs under `setup/keylogger/Windows/logs/`.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, captures 3 lines from this checkpoint.
+It records running `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged animal intake implementation and the "Animal intake" commit workflow.
+
+---
+
 ## [962857e] - 2026-12-31 12:38:26 IST
 
 - **Progression**: `02548f0` --> `682a8ec` --> `962857e`
