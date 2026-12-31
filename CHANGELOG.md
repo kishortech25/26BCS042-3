@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5816cc4] - 2026-12-31 13:24:17 IST
+
+- **Progression**: `07b07fe` --> `57163ce` --> `5816cc4`
+- **Old Commit Hash**: `07b07fe`
+- **New Commit Hash**: `5816cc4`
+- **Timestamp (IST)**: `2026-12-31 13:24:17 IST`
+- **Commit Message**: `Search and filters`
+
+### Progression Summary
+Added care status, Available Only, and intake date filters alongside shelter ID/name/species search in `AnimalsScreen`.
+Added medical log filter chips (`All`, `Follow-up Due`, `Completed`, `Vaccination`, `Medication`) in `AnimalDetailScreen`.
+Added status and Today/Upcoming date filters for volunteer shifts in `VolunteersScreen`.
+Added type, Restricted, and Last 30 Days filters for donations in `OperationsScreen` and updated the keylogger log.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged search and filter updates and commit workflow.
+
+---
+
 ## [07b07fe] - 2026-12-31 13:18:01 IST
 
 - **Progression**: `defb515` --> `169e015` --> `07b07fe`
