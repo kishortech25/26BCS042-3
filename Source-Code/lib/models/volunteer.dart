@@ -6,6 +6,8 @@ class Volunteer {
     required this.role,
     required this.email,
     required this.phone,
+    this.availability = 'Weekdays (flexible)',
+    this.assignedDuties = const [],
     this.active = true,
     this.isFictional = true,
   });
@@ -15,6 +17,8 @@ class Volunteer {
   final String role; // Dog Walker, Care Assistant, Adoption Helper, Vet Support
   final String email;
   final String phone;
+  final String availability;
+  final List<String> assignedDuties;
   final bool active;
   final bool isFictional;
 
@@ -31,6 +35,8 @@ class Volunteer {
         'role': role,
         'email': email,
         'phone': phone,
+        'availability': availability,
+        'assignedDuties': assignedDuties,
         'active': active,
         'isFictional': isFictional,
       };
@@ -41,6 +47,10 @@ class Volunteer {
         role: json['role'] as String,
         email: (json['email'] as String?) ?? '',
         phone: (json['phone'] as String?) ?? '',
+        availability: (json['availability'] as String?) ?? 'Weekdays (flexible)',
+        assignedDuties: (json['assignedDuties'] as List<dynamic>? ?? [])
+            .map((e) => e as String)
+            .toList(),
         active: (json['active'] as bool?) ?? true,
         isFictional: (json['isFictional'] as bool?) ?? true,
       );
