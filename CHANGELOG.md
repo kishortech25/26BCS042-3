@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [07b07fe] - 2026-12-31 13:18:01 IST
+
+- **Progression**: `defb515` --> `169e015` --> `07b07fe`
+- **Old Commit Hash**: `defb515`
+- **New Commit Hash**: `07b07fe`
+- **Timestamp (IST)**: `2026-12-31 13:18:01 IST`
+- **Commit Message**: `Adoption workflow`
+
+### Progression Summary
+Added `AdoptionStageEntry` audit trail, `responsibleStaff`, `stageHistory`, and `advanceStage` to `AdoptionRecord`.
+Updated `OperationsScreen` Adoptions tab with Update Stage dialog covering Enquiry, Application, Review, Approved, Completed, and Rejected.
+Required confirmation before status changes while keeping applicant contact details masked.
+Updated the active Windows keylogger session log at `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged adoption workflow updates and commit workflow.
+
+---
+
 ## [defb515] - 2026-12-31 13:15:39 IST
 
 - **Progression**: `938cea3` --> `585a279` --> `defb515`
