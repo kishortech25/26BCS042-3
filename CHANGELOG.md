@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [94d5320] - 2026-12-31 12:17:46 IST
+
+- **Progression**: `093c17b` --> `5897590` --> `94d5320`
+- **Old Commit Hash**: `093c17b`
+- **New Commit Hash**: `94d5320`
+- **Timestamp (IST)**: `2026-12-31 12:17:46 IST`
+- **Commit Message**: `Requirements and scope`
+
+### Progression Summary
+Added WORKFLOWS.md defining the core workflows for shelter managers, staff, and volunteers.
+Documented expected behaviour and acceptance criteria for animal intake, medical records, and care reminders.
+Covered volunteer profiles/shifts, donation tracking, adoption listings, and privacy-safe printable funder reports.
+Updated the active Windows keylogger session log at setup/keylogger/Windows/logs/2026-12-31__12-00-08.log.
+
+### Keylogger Report
+The newest log, setup/keylogger/Windows/logs/2026-12-31__12-00-08.log, added 12 lines during this step.
+It records copying the requirements prompt from WhatsApp in Chrome and pasting it into VS Code.
+It also shows running `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged WORKFLOWS.md document and keylogger update.
+
+---
+
 ## [093c17b] - 2026-12-31 12:15:40 IST
 
 - **Progression**: `b8bf2a9` --> `089d73a` --> `093c17b`
