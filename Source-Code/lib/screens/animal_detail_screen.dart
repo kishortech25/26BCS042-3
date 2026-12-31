@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/privacy_badge.dart';
 import '../widgets/status_chip.dart';
+import 'forms/shelter_forms.dart';
 
 /// Detailed profile screen for a single animal.
 class AnimalDetailScreen extends StatefulWidget {
@@ -29,9 +30,35 @@ class AnimalDetailScreen extends StatefulWidget {
 
 class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
   late String _status = widget.animal.status;
+  late final List<MedicalEvent> _medicalEvents = List.of(widget.medicalEvents);
 
   String _formatDate(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  void _openMedicalForm({MedicalEvent? existingEvent, int? index}) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
+        child: MedicalEntryForm(
+          animalId: widget.animal.id,
+          existingEvent: existingEvent,
+          onSaved: (saved) {
+            setState(() {
+              if (index != null) {
+                _medicalEvents[index] = saved;
+              } else {
+                _medicalEvents.insert(0, saved);
+              }
+            });
+            Navigator.of(sheetContext).pop();
+          },
+        ),
+      ),
+    );
+  }
 
   StatusChip _statusChip(String status) => switch (status) {
         'Available' => StatusChip.available('Adoption: Available'),
@@ -57,7 +84,7 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final animal = widget.animal;
-    final medicalEvents = widget.medicalEvents;
+    final medicalEvents = _medicalEvents;
     final intake = widget.intakeRecord;
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -167,8 +194,17 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
-          Text('Medical History', style: textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(child: Text('Medical Log', style: textTheme.titleMedium)),
+              TextButton.icon(
+                onPressed: () => _openMedicalForm(),
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('Add Entry'),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
           if (medicalEvents.isEmpty)
             const Card(
               child: Padding(
@@ -177,25 +213,54 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
               ),
             )
           else
-            ...medicalEvents.map(
-              (event) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Card(
-                  color: scheme.surfaceContainerLow,
-                  child: ListTile(
-                    leading: Icon(
-                      event.completed ? Icons.check_circle_outline : Icons.medical_services_outlined,
-                      color: event.completed ? AppTheme.availableColor : AppTheme.medicalColor,
+            ...medicalEvents.asMap().entries.map(
+              (entry) {
+                final idx = entry.key;
+                final event = entry.value;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Card(
+                    color: scheme.surfaceContainerLow,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ListTile(
+                            leading: Icon(
+                              event.completed ? Icons.check_circle_outline : Icons.medical_services_outlined,
+                              color: event.completed ? AppTheme.availableColor : AppTheme.medicalColor,
+                            ),
+                            title: Text('${event.type} — ${event.summary}'),
+                            subtitle: Text(
+                              '${_formatDate(event.eventDate)} • Added by ${event.recordedBy}'
+                              '${event.createdAt != null ? ' (${_formatDate(event.createdAt!)})' : ''}'
+                              '${event.medicationInstructions.isNotEmpty ? '\nInstructions: ${event.medicationInstructions}' : ''}'
+                              '${event.nextDueDate != null ? '\nFollow-up due: ${_formatDate(event.nextDueDate!)}' : ''}',
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Authorised correction',
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: () => _openMedicalForm(existingEvent: event, index: idx),
+                            ),
+                          ),
+                          if (event.editHistory.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+                              child: Text(
+                                'Edit history (${event.editHistory.length}): last corrected by '
+                                '${event.editHistory.last.editedBy} on '
+                                '${_formatDate(event.editHistory.last.editedAt)}'
+                                '${event.editHistory.last.reason.isNotEmpty ? ' — ${event.editHistory.last.reason}' : ''}',
+                                style: textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                    title: Text('${event.type} — ${event.summary}'),
-                    subtitle: Text(
-                      '${_formatDate(event.eventDate)} • By ${event.recordedBy}'
-                      '${event.nextDueDate != null ? '\nNext due: ${_formatDate(event.nextDueDate!)}' : ''}',
-                    ),
-                    isThreeLine: event.nextDueDate != null,
                   ),
-                ),
-              ),
+                );
+              },
             ),
         ],
       ),

@@ -269,11 +269,18 @@ class _AnimalIntakeFormState extends State<AnimalIntakeForm> {
   }
 }
 
-/// 2. Medical Entry Form
+/// 2. Medical Entry Form (supports new entries and authorised corrections with edit history).
 class MedicalEntryForm extends StatefulWidget {
-  const MedicalEntryForm({super.key, required this.animalId, required this.onSaved});
+  const MedicalEntryForm({
+    super.key,
+    required this.animalId,
+    required this.onSaved,
+    this.existingEvent,
+  });
+
   final String animalId;
   final ValueChanged<MedicalEvent> onSaved;
+  final MedicalEvent? existingEvent;
 
   @override
   State<MedicalEntryForm> createState() => _MedicalEntryFormState();
@@ -281,16 +288,34 @@ class MedicalEntryForm extends StatefulWidget {
 
 class _MedicalEntryFormState extends State<MedicalEntryForm> {
   final _formKey = GlobalKey<FormState>();
-  final _summaryCtrl = TextEditingController();
-  final _recordedByCtrl = TextEditingController();
-  String _type = 'Vaccination';
-  DateTime _eventDate = DateTime.now();
+  late final TextEditingController _summaryCtrl;
+  late final TextEditingController _instructionsCtrl;
+  late final TextEditingController _recordedByCtrl;
+  final _reasonCtrl = TextEditingController();
+  late String _type;
+  late DateTime _eventDate;
   DateTime? _nextDueDate;
+
+  bool get _isCorrection => widget.existingEvent != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.existingEvent;
+    _type = e?.type ?? 'Veterinary Visit';
+    _summaryCtrl = TextEditingController(text: e?.summary ?? '');
+    _instructionsCtrl = TextEditingController(text: e?.medicationInstructions ?? '');
+    _recordedByCtrl = TextEditingController(text: e?.recordedBy ?? '');
+    _eventDate = e?.eventDate ?? DateTime.now();
+    _nextDueDate = e?.nextDueDate;
+  }
 
   @override
   void dispose() {
     _summaryCtrl.dispose();
+    _instructionsCtrl.dispose();
     _recordedByCtrl.dispose();
+    _reasonCtrl.dispose();
     super.dispose();
   }
 
@@ -298,11 +323,27 @@ class _MedicalEntryFormState extends State<MedicalEntryForm> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final confirmed = await showSensitiveChangeConfirmation(
       context,
-      title: 'Save Medical Entry?',
-      message: 'Medical records are important care history. Confirm adding this $_type entry.',
-      confirmLabel: 'Save Record',
+      title: _isCorrection ? 'Save Authorised Correction?' : 'Save Medical Entry?',
+      message: _isCorrection
+          ? 'The previous entry will be retained in edit history.'
+          : 'Medical records are important care history. Confirm adding this $_type entry.',
+      confirmLabel: _isCorrection ? 'Save Correction' : 'Save Record',
     );
     if (!confirmed) return;
+
+    if (_isCorrection) {
+      widget.onSaved(
+        widget.existingEvent!.applyCorrection(
+          newType: _type,
+          newSummary: _summaryCtrl.text.trim(),
+          newInstructions: _instructionsCtrl.text.trim(),
+          editedBy: _recordedByCtrl.text.trim(),
+          newNextDueDate: _nextDueDate,
+          reason: _reasonCtrl.text.trim(),
+        ),
+      );
+      return;
+    }
 
     widget.onSaved(
       MedicalEvent(
@@ -311,7 +352,9 @@ class _MedicalEntryFormState extends State<MedicalEntryForm> {
         eventDate: _eventDate,
         type: _type,
         summary: _summaryCtrl.text.trim(),
+        medicationInstructions: _instructionsCtrl.text.trim(),
         recordedBy: _recordedByCtrl.text.trim(),
+        createdAt: DateTime.now(),
         nextDueDate: _nextDueDate,
       ),
     );
@@ -319,34 +362,75 @@ class _MedicalEntryFormState extends State<MedicalEntryForm> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Form(
       key: _formKey,
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         shrinkWrap: true,
         children: [
-          Text('Medical Entry Form', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            _isCorrection ? 'Correct Medical Entry' : 'Medical Entry Form',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+            ),
+            child: const Text(
+              'Record staff- or vet-supplied information only. '
+              'This app does not generate diagnoses or recommend medication dosages.',
+              style: TextStyle(fontSize: 12),
+            ),
+          ),
           const SizedBox(height: AppSpacing.md),
           DropdownButtonFormField<String>(
             initialValue: _type,
             decoration: const InputDecoration(labelText: 'Entry Type *'),
-            items: const ['Vaccination', 'Checkup', 'Medication', 'Grooming', 'Care']
-                .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                .toList(),
-            onChanged: (v) => setState(() => _type = v ?? 'Vaccination'),
+            items: const [
+              'Veterinary Visit',
+              'Vaccination',
+              'Treatment',
+              'Medication',
+              'Checkup',
+              'Grooming',
+              'Care',
+            ].map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+            onChanged: (v) => setState(() => _type = v ?? 'Veterinary Visit'),
           ),
           const SizedBox(height: AppSpacing.md),
           TextFormField(
             controller: _summaryCtrl,
-            decoration: const InputDecoration(labelText: 'Summary / Treatment *'),
+            decoration: const InputDecoration(labelText: 'Summary / Treatment (vet-supplied) *'),
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Please describe the medical entry.' : null,
           ),
           const SizedBox(height: AppSpacing.md),
           TextFormField(
+            controller: _instructionsCtrl,
+            maxLines: 2,
+            decoration: const InputDecoration(
+              labelText: 'Prescribed Medication Instructions (optional)',
+              hintText: 'Enter exact instructions provided by the vet',
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
             controller: _recordedByCtrl,
-            decoration: const InputDecoration(labelText: 'Recorded By (Staff/Vet) *'),
+            decoration: InputDecoration(
+              labelText: _isCorrection ? 'Corrected By (Authorised Staff) *' : 'Recorded By (Staff/Vet) *',
+            ),
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter who recorded this entry.' : null,
           ),
+          if (_isCorrection) ...[
+            const SizedBox(height: AppSpacing.md),
+            TextFormField(
+              controller: _reasonCtrl,
+              decoration: const InputDecoration(labelText: 'Reason for Correction (audit log)'),
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           _DatePickerField(
             label: 'Event Date *',
@@ -355,7 +439,7 @@ class _MedicalEntryFormState extends State<MedicalEntryForm> {
           ),
           const SizedBox(height: AppSpacing.sm),
           _DatePickerField(
-            label: 'Next Due Date (optional)',
+            label: 'Follow-up / Next Due Date (optional)',
             date: _nextDueDate ?? _eventDate.add(const Duration(days: 30)),
             onPick: (d) => setState(() => _nextDueDate = d),
           ),
@@ -363,7 +447,7 @@ class _MedicalEntryFormState extends State<MedicalEntryForm> {
           FilledButton.icon(
             onPressed: _submit,
             icon: const Icon(Icons.medical_services_outlined),
-            label: const Text('Save Medical Entry'),
+            label: Text(_isCorrection ? 'Save Correction' : 'Save Medical Entry'),
           ),
         ],
       ),
