@@ -1,0 +1,572 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../models/adoption_record.dart';
+import '../../models/animal.dart';
+import '../../models/donation.dart';
+import '../../models/medical_event.dart';
+import '../../models/volunteer_shift.dart';
+import '../../services/id_generator.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/confirm_dialog.dart';
+
+String _fmtDate(DateTime d) =>
+    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+/// Reusable date-picker row for shelter forms.
+class _DatePickerField extends StatelessWidget {
+  const _DatePickerField({
+    required this.label,
+    required this.date,
+    required this.onPick,
+  });
+
+  final String label;
+  final DateTime date;
+  final ValueChanged<DateTime> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: date,
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2035),
+        );
+        if (picked != null) onPick(picked);
+      },
+      icon: const Icon(Icons.calendar_today_outlined, size: 18),
+      label: Align(
+        alignment: Alignment.centerLeft,
+        child: Text('$label: ${_fmtDate(date)}'),
+      ),
+    );
+  }
+}
+
+/// 1. Animal Intake Form
+class AnimalIntakeForm extends StatefulWidget {
+  const AnimalIntakeForm({super.key, required this.onSaved});
+  final ValueChanged<Animal> onSaved;
+
+  @override
+  State<AnimalIntakeForm> createState() => _AnimalIntakeFormState();
+}
+
+class _AnimalIntakeFormState extends State<AnimalIntakeForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _breedCtrl = TextEditingController();
+  final _ageCtrl = TextEditingController();
+  final _notesCtrl = TextEditingController();
+  String _species = 'Dog';
+  String _sex = 'Unknown';
+  String _status = 'In Care';
+  DateTime _intakeDate = DateTime.now();
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _breedCtrl.dispose();
+    _ageCtrl.dispose();
+    _notesCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final animal = Animal(
+      id: IdGenerator.next('SHL'),
+      name: _nameCtrl.text.trim(),
+      species: _species,
+      breed: _breedCtrl.text.trim().isEmpty ? 'Mixed' : _breedCtrl.text.trim(),
+      ageLabel: _ageCtrl.text.trim().isEmpty ? 'Unknown' : _ageCtrl.text.trim(),
+      sex: _sex,
+      status: _status,
+      intakeDate: _intakeDate,
+      notes: _notesCtrl.text.trim(),
+    );
+    widget.onSaved(animal);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        shrinkWrap: true,
+        children: [
+          Text('Animal Intake Form', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _nameCtrl,
+            decoration: const InputDecoration(labelText: 'Animal Name *'),
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter the animal name.' : null,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DropdownButtonFormField<String>(
+            initialValue: _species,
+            decoration: const InputDecoration(labelText: 'Species *'),
+            items: const ['Dog', 'Cat', 'Rabbit', 'Bird', 'Other']
+                .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                .toList(),
+            onChanged: (v) => setState(() => _species = v ?? 'Dog'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _breedCtrl,
+            decoration: const InputDecoration(labelText: 'Breed (optional)'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _ageCtrl,
+            decoration: const InputDecoration(labelText: 'Estimated Age (e.g., 2 years)'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DropdownButtonFormField<String>(
+            initialValue: _sex,
+            decoration: const InputDecoration(labelText: 'Sex'),
+            items: const ['Male', 'Female', 'Unknown']
+                .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                .toList(),
+            onChanged: (v) => setState(() => _sex = v ?? 'Unknown'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DropdownButtonFormField<String>(
+            initialValue: _status,
+            decoration: const InputDecoration(labelText: 'Initial Care Status *'),
+            items: const ['In Care', 'Available', 'Pending Adoption']
+                .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                .toList(),
+            onChanged: (v) => setState(() => _status = v ?? 'In Care'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _DatePickerField(
+            label: 'Intake Date *',
+            date: _intakeDate,
+            onPick: (d) => setState(() => _intakeDate = d),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _notesCtrl,
+            maxLines: 3,
+            decoration: const InputDecoration(labelText: 'Intake Notes'),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton.icon(
+            onPressed: _submit,
+            icon: const Icon(Icons.save_outlined),
+            label: const Text('Save Animal Intake'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 2. Medical Entry Form
+class MedicalEntryForm extends StatefulWidget {
+  const MedicalEntryForm({super.key, required this.animalId, required this.onSaved});
+  final String animalId;
+  final ValueChanged<MedicalEvent> onSaved;
+
+  @override
+  State<MedicalEntryForm> createState() => _MedicalEntryFormState();
+}
+
+class _MedicalEntryFormState extends State<MedicalEntryForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _summaryCtrl = TextEditingController();
+  final _recordedByCtrl = TextEditingController();
+  String _type = 'Vaccination';
+  DateTime _eventDate = DateTime.now();
+  DateTime? _nextDueDate;
+
+  @override
+  void dispose() {
+    _summaryCtrl.dispose();
+    _recordedByCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final confirmed = await showSensitiveChangeConfirmation(
+      context,
+      title: 'Save Medical Entry?',
+      message: 'Medical records are important care history. Confirm adding this $_type entry.',
+      confirmLabel: 'Save Record',
+    );
+    if (!confirmed) return;
+
+    widget.onSaved(
+      MedicalEvent(
+        id: IdGenerator.next('MED'),
+        animalId: widget.animalId,
+        eventDate: _eventDate,
+        type: _type,
+        summary: _summaryCtrl.text.trim(),
+        recordedBy: _recordedByCtrl.text.trim(),
+        nextDueDate: _nextDueDate,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        shrinkWrap: true,
+        children: [
+          Text('Medical Entry Form', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.md),
+          DropdownButtonFormField<String>(
+            initialValue: _type,
+            decoration: const InputDecoration(labelText: 'Entry Type *'),
+            items: const ['Vaccination', 'Checkup', 'Medication', 'Grooming', 'Care']
+                .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                .toList(),
+            onChanged: (v) => setState(() => _type = v ?? 'Vaccination'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _summaryCtrl,
+            decoration: const InputDecoration(labelText: 'Summary / Treatment *'),
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please describe the medical entry.' : null,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _recordedByCtrl,
+            decoration: const InputDecoration(labelText: 'Recorded By (Staff/Vet) *'),
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter who recorded this entry.' : null,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _DatePickerField(
+            label: 'Event Date *',
+            date: _eventDate,
+            onPick: (d) => setState(() => _eventDate = d),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _DatePickerField(
+            label: 'Next Due Date (optional)',
+            date: _nextDueDate ?? _eventDate.add(const Duration(days: 30)),
+            onPick: (d) => setState(() => _nextDueDate = d),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton.icon(
+            onPressed: _submit,
+            icon: const Icon(Icons.medical_services_outlined),
+            label: const Text('Save Medical Entry'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 3. Volunteer Shift Form
+class VolunteerShiftForm extends StatefulWidget {
+  const VolunteerShiftForm({super.key, required this.onSaved});
+  final ValueChanged<VolunteerShift> onSaved;
+
+  @override
+  State<VolunteerShiftForm> createState() => _VolunteerShiftFormState();
+}
+
+class _VolunteerShiftFormState extends State<VolunteerShiftForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  String _timeSlot = '09:00 - 12:00';
+  String _taskArea = 'Kennel Care';
+  DateTime _shiftDate = DateTime.now();
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    widget.onSaved(
+      VolunteerShift(
+        id: IdGenerator.next('SHF'),
+        volunteerId: IdGenerator.next('VOL'),
+        volunteerName: _nameCtrl.text.trim(),
+        date: _shiftDate,
+        timeSlot: _timeSlot,
+        taskArea: _taskArea,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        shrinkWrap: true,
+        children: [
+          Text('Volunteer Shift Form', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _nameCtrl,
+            decoration: const InputDecoration(labelText: 'Volunteer Name *'),
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter the volunteer name.' : null,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DropdownButtonFormField<String>(
+            initialValue: _taskArea,
+            decoration: const InputDecoration(labelText: 'Task Area *'),
+            items: const ['Kennel Care', 'Feeding', 'Front Desk', 'Dog Walking', 'Cleaning']
+                .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                .toList(),
+            onChanged: (v) => setState(() => _taskArea = v ?? 'Kennel Care'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DropdownButtonFormField<String>(
+            initialValue: _timeSlot,
+            decoration: const InputDecoration(labelText: 'Time Slot *'),
+            items: const ['09:00 - 12:00', '12:00 - 15:00', '15:00 - 18:00']
+                .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                .toList(),
+            onChanged: (v) => setState(() => _timeSlot = v ?? '09:00 - 12:00'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _DatePickerField(
+            label: 'Shift Date *',
+            date: _shiftDate,
+            onPick: (d) => setState(() => _shiftDate = d),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton.icon(
+            onPressed: _submit,
+            icon: const Icon(Icons.calendar_month_outlined),
+            label: const Text('Save Shift'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 4. Donation Form
+class DonationForm extends StatefulWidget {
+  const DonationForm({super.key, required this.onSaved});
+  final ValueChanged<Donation> onSaved;
+
+  @override
+  State<DonationForm> createState() => _DonationFormState();
+}
+
+class _DonationFormState extends State<DonationForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _donorCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _amountCtrl = TextEditingController();
+  final _purposeCtrl = TextEditingController(text: 'General Care');
+  String _type = 'Cash';
+  DateTime _date = DateTime.now();
+
+  @override
+  void dispose() {
+    _donorCtrl.dispose();
+    _emailCtrl.dispose();
+    _amountCtrl.dispose();
+    _purposeCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    widget.onSaved(
+      Donation(
+        id: IdGenerator.next('DON'),
+        donorName: _donorCtrl.text.trim(),
+        donorEmail: _emailCtrl.text.trim(),
+        amount: double.parse(_amountCtrl.text.trim()),
+        type: _type,
+        date: _date,
+        purpose: _purposeCtrl.text.trim().isEmpty ? 'General Care' : _purposeCtrl.text.trim(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        shrinkWrap: true,
+        children: [
+          Text('Donation Form', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _donorCtrl,
+            decoration: const InputDecoration(labelText: 'Donor Name (fictional) *'),
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter a donor name.' : null,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _emailCtrl,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(labelText: 'Donor Email (masked in lists)'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _amountCtrl,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(labelText: 'Amount *'),
+            validator: (v) {
+              final parsed = double.tryParse(v?.trim() ?? '');
+              if (parsed == null || parsed <= 0) return 'Enter a valid amount greater than zero.';
+              return null;
+            },
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DropdownButtonFormField<String>(
+            initialValue: _type,
+            decoration: const InputDecoration(labelText: 'Donation Type *'),
+            items: const ['Cash', 'Card', 'In-Kind']
+                .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                .toList(),
+            onChanged: (v) => setState(() => _type = v ?? 'Cash'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _purposeCtrl,
+            decoration: const InputDecoration(labelText: 'Purpose'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _DatePickerField(
+            label: 'Donation Date *',
+            date: _date,
+            onPick: (d) => setState(() => _date = d),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton.icon(
+            onPressed: _submit,
+            icon: const Icon(Icons.volunteer_activism_outlined),
+            label: const Text('Record Donation'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 5. Adoption Listing / Application Form (confirms before status changes).
+class AdoptionListingForm extends StatefulWidget {
+  const AdoptionListingForm({
+    super.key,
+    required this.animalId,
+    required this.animalName,
+    required this.onSaved,
+  });
+
+  final String animalId;
+  final String animalName;
+  final ValueChanged<AdoptionRecord> onSaved;
+
+  @override
+  State<AdoptionListingForm> createState() => _AdoptionListingFormState();
+}
+
+class _AdoptionListingFormState extends State<AdoptionListingForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _applicantCtrl = TextEditingController();
+  final _contactCtrl = TextEditingController();
+  final _notesCtrl = TextEditingController();
+  String _status = 'Pending';
+  DateTime _applicationDate = DateTime.now();
+
+  @override
+  void dispose() {
+    _applicantCtrl.dispose();
+    _contactCtrl.dispose();
+    _notesCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final confirmed = await showSensitiveChangeConfirmation(
+      context,
+      title: 'Confirm Adoption Status Change',
+      message: 'Set ${widget.animalName}\'s adoption status to "$_status"?',
+      confirmLabel: 'Save Status',
+    );
+    if (!confirmed) return;
+
+    widget.onSaved(
+      AdoptionRecord(
+        id: IdGenerator.next('ADP'),
+        animalId: widget.animalId,
+        animalName: widget.animalName,
+        applicantName: _applicantCtrl.text.trim(),
+        applicantContact: _contactCtrl.text.trim(),
+        applicationDate: _applicationDate,
+        status: _status,
+        notes: _notesCtrl.text.trim(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        shrinkWrap: true,
+        children: [
+          Text('Adoption Listing — ${widget.animalName}', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _applicantCtrl,
+            decoration: const InputDecoration(labelText: 'Applicant Name (fictional) *'),
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter the applicant name.' : null,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _contactCtrl,
+            decoration: const InputDecoration(labelText: 'Contact Phone/Email (masked in lists)'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DropdownButtonFormField<String>(
+            initialValue: _status,
+            decoration: const InputDecoration(labelText: 'Adoption Status *'),
+            items: const ['Pending', 'Approved', 'Completed', 'Rejected']
+                .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                .toList(),
+            onChanged: (v) => setState(() => _status = v ?? 'Pending'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _DatePickerField(
+            label: 'Application Date *',
+            date: _applicationDate,
+            onPick: (d) => setState(() => _applicationDate = d),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _notesCtrl,
+            maxLines: 3,
+            decoration: const InputDecoration(labelText: 'Review Notes'),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton.icon(
+            onPressed: _submit,
+            icon: const Icon(Icons.favorite_outline),
+            label: const Text('Save Adoption Record'),
+          ),
+        ],
+      ),
+    );
+  }
+}
