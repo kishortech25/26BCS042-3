@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b8bf2a9] - 2026-12-31 12:13:49 IST
+
+- **Progression**: `d9796e5` --> `8dc47f4` --> `b8bf2a9`
+- **Old Commit Hash**: `d9796e5`
+- **New Commit Hash**: `b8bf2a9`
+- **Timestamp (IST)**: `2026-12-31 12:13:49 IST`
+- **Commit Message**: `How to use these prompts`
+
+### Progression Summary
+Recorded the updated Windows keylogger session log at setup/keylogger/Windows/logs/2026-12-31__12-00-08.log.
+The log grew by 12 lines capturing the latest prompt-workflow interaction.
+No source code or documentation files were modified in this commit.
+This checkpoint captures the "How to use these prompts" instruction before starting implementation.
+
+### Keylogger Report
+The newest log, setup/keylogger/Windows/logs/2026-12-31__12-00-08.log, added 12 lines during this step.
+It records copying the prompt-usage instructions from WhatsApp in Chrome and pasting them into VS Code.
+It also shows running `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged keylogger update and commit workflow.
+
+---
+
 ## [d9796e5] - 2026-12-31 12:08:35 IST
 
 - **Progression**: `35ecf75` --> `8cab3f3` --> `d9796e5`
