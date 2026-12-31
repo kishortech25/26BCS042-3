@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bd87c12] - 2026-12-31 13:26:38 IST
+
+- **Progression**: `5816cc4` --> `07e01d0` --> `bd87c12`
+- **Old Commit Hash**: `5816cc4`
+- **New Commit Hash**: `bd87c12`
+- **Timestamp (IST)**: `2026-12-31 13:26:38 IST`
+- **Commit Message**: `Reports and analytics`
+
+### Progression Summary
+Updated `ReportsScreen` to calculate animal intake, animals in care, completed adoptions, and volunteer hours directly from underlying records.
+Added a date range selector (`7 Days`, `30 Days`, `90 Days`, `All Time`) for reconciliation.
+Separated Cash and Bank donation totals from itemized In-Kind donations while keeping personal contact info excluded.
+Updated the active Windows keylogger session log at `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged reports and analytics updates and commit workflow.
+
+---
+
 ## [5816cc4] - 2026-12-31 13:24:17 IST
 
 - **Progression**: `07b07fe` --> `57163ce` --> `5816cc4`
