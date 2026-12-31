@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/adoption_listing.dart';
 import '../models/adoption_record.dart';
 import '../models/donation.dart';
 import '../services/privacy_masker.dart';
 import '../theme/app_theme.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/privacy_badge.dart';
 import '../widgets/state_views.dart';
 import '../widgets/status_chip.dart';
@@ -57,6 +59,132 @@ class _OperationsScreenState extends State<OperationsScreen> {
       isAnonymous: true,
     ),
   ];
+
+  AdoptionListing _listing = const AdoptionListing(
+    animalId: 'SHL-1001',
+    displayName: 'Milo',
+    species: 'Dog (Labrador Mix)',
+    observedTemperament: 'Friendly, walks well on a leash, calm around children.',
+    careRequirements: 'Daily walks, fenced outdoor space preferred, standard adult diet.',
+    availability: 'Available',
+    photoLabel: 'Milo — outdoor portrait (approved demo)',
+    photoApproved: true,
+    staffApproved: false,
+  );
+
+  void _editPublicListing() {
+    final temperamentCtrl = TextEditingController(text: _listing.observedTemperament);
+    final careCtrl = TextEditingController(text: _listing.careRequirements);
+    String availability = _listing.availability;
+    bool photoApproved = _listing.photoApproved;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (sheetCtx, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            MediaQuery.of(sheetCtx).viewInsets.bottom + AppSpacing.md,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Edit Public Listing — ${_listing.displayName}',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                const Text(
+                  'Confidential internal records, medical details, and private contact info '
+                  'are excluded from public listings.',
+                  style: TextStyle(fontSize: 12),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: temperamentCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(labelText: 'Observed Temperament'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: careCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(labelText: 'Care Requirements'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  initialValue: availability,
+                  decoration: const InputDecoration(labelText: 'Availability'),
+                  items: const ['Available', 'Pending Adoption', 'Adopted']
+                      .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                      .toList(),
+                  onChanged: (v) => setSheetState(() => availability = v ?? availability),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Staff-approved photo'),
+                  subtitle: Text(_listing.photoLabel),
+                  value: photoApproved,
+                  onChanged: (v) => setSheetState(() => photoApproved = v),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                FilledButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      _listing = _listing.copyWith(
+                        observedTemperament: temperamentCtrl.text.trim(),
+                        careRequirements: careCtrl.text.trim(),
+                        availability: availability,
+                        photoApproved: photoApproved,
+                        staffApproved: false, // Re-approval required after edits
+                      );
+                    });
+                    Navigator.of(sheetCtx).pop();
+                  },
+                  icon: const Icon(Icons.save_outlined),
+                  label: const Text('Save Draft Preview'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _toggleListingApproval() async {
+    if (!_listing.photoApproved) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Approve a photo before publishing this listing.')),
+      );
+      return;
+    }
+    final nextApproved = !_listing.staffApproved;
+    final confirmed = await showSensitiveChangeConfirmation(
+      context,
+      title: nextApproved ? 'Approve Public Listing?' : 'Unpublish Listing?',
+      message: nextApproved
+          ? 'Confirm that ${_listing.displayName}\'s public listing contains no confidential '
+              'internal records, medical details, or private information.'
+          : 'Return ${_listing.displayName}\'s listing to Draft state?',
+      confirmLabel: nextApproved ? 'Approve & Publish' : 'Move to Draft',
+    );
+    if (!confirmed || !mounted) return;
+    setState(() {
+      _listing = _listing.copyWith(
+        staffApproved: nextApproved,
+        approvedBy: nextApproved ? 'Staff (local demo)' : null,
+        approvedAt: nextApproved ? DateTime.now() : null,
+      );
+    });
+  }
 
   void _openDonationForm({Donation? existing, int? index}) {
     showModalBottomSheet<void>(
@@ -129,7 +257,12 @@ class _OperationsScreenState extends State<OperationsScreen> {
                     onAdd: () => _openDonationForm(),
                     onEdit: (idx, d) => _openDonationForm(existing: d, index: idx),
                   ),
-                  _AdoptionsTab(adoptions: adoptions),
+                  _AdoptionsTab(
+                    adoptions: adoptions,
+                    listing: _listing,
+                    onEditListing: _editPublicListing,
+                    onToggleApproval: _toggleListingApproval,
+                  ),
                 ],
               ),
             ),
@@ -204,38 +337,119 @@ class _DonationsTab extends StatelessWidget {
 }
 
 class _AdoptionsTab extends StatelessWidget {
-  const _AdoptionsTab({required this.adoptions});
+  const _AdoptionsTab({
+    required this.adoptions,
+    required this.listing,
+    required this.onEditListing,
+    required this.onToggleApproval,
+  });
+
   final List<AdoptionRecord> adoptions;
+  final AdoptionListing listing;
+  final VoidCallback onEditListing;
+  final VoidCallback onToggleApproval;
+
+  void _showPublicPreview(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Public Listing — ${listing.displayName}',
+                    style: Theme.of(ctx).textTheme.titleLarge,
+                  ),
+                ),
+                listing.canPublish
+                    ? StatusChip.available('Approved')
+                    : StatusChip.pending('Draft'),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text('Species: ${listing.species}'),
+            Text('Availability: ${listing.availability}'),
+            Text('Photo: ${listing.photoApproved ? listing.photoLabel : 'Pending staff approval'}'),
+            const SizedBox(height: AppSpacing.xs),
+            Text('Observed Temperament: ${listing.observedTemperament}'),
+            Text('Care Requirements: ${listing.careRequirements}'),
+            const SizedBox(height: AppSpacing.md),
+            const Text(
+              'Confidential internal records, medical details, and private applicant '
+              'information are excluded from this public preview.',
+              style: TextStyle(fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        OutlinedButton.icon(
-          onPressed: () {
-            showModalBottomSheet<void>(
-              context: context,
-              builder: (ctx) => Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        Card(
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Text('Public Adoption Listing Preview', style: Theme.of(ctx).textTheme.titleLarge),
-                    const SizedBox(height: AppSpacing.sm),
-                    const Text(
-                      'Milo (SHL-1001) — Dog, Labrador Mix, 2 years (est.)\n'
-                      'Status: Available\n\n'
-                      'Private staff notes, applicant names, and contact details are excluded from public previews.',
+                    Expanded(
+                      child: Text(
+                        'Public Listing Preview (${listing.displayName})',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    listing.canPublish
+                        ? StatusChip.available('Published')
+                        : StatusChip.pending('Draft'),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  listing.canPublish
+                      ? 'Approved by ${listing.approvedBy ?? 'staff'}'
+                      : 'Not published until staff approves listing and photo.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => _showPublicPreview(context),
+                      icon: const Icon(Icons.visibility_outlined, size: 18),
+                      label: const Text('Preview'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: onEditListing,
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: const Text('Edit Listing'),
+                    ),
+                    FilledButton.icon(
+                      onPressed: onToggleApproval,
+                      icon: Icon(
+                        listing.staffApproved ? Icons.unpublished_outlined : Icons.verified_outlined,
+                        size: 18,
+                      ),
+                      label: Text(listing.staffApproved ? 'Unpublish' : 'Approve & Publish'),
                     ),
                   ],
                 ),
-              ),
-            );
-          },
-          icon: const Icon(Icons.visibility_outlined),
-          label: const Text('Preview Public Adoption Listing'),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         if (adoptions.isEmpty)
