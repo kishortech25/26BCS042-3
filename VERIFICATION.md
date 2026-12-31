@@ -16,6 +16,20 @@
 - **Data protection**: Donor, volunteer, and adoption applicant contacts are masked via `PrivacyMasker`. Public adoption listing previews exclude confidential notes, medical records, and private contact info. No payment processing is included. Documented in `PRIVACY.md`.
 - **Report accuracy**: `ReportsScreen` and `FunderReportData` compute totals directly from underlying records, separate Cash/Bank totals from In-Kind donations, explain each total, and exclude private details by default.
 
+## Real Android Device Testing
+- **Device Connected**: None (`adb` is not installed on `PATH`; `flutter` is not installed)
+- **Date Checked**: 2026-12-31
+
+| Feature Area | Result | Notes |
+|---|---|---|
+| Photo capture during intake | **NOT PERFORMED** | No Android device / Flutter / `image_picker` runtime available |
+| Medical reminders | **NOT PERFORMED** | No Android device / Flutter runtime available |
+| Shift changes | **NOT PERFORMED** | No Android device / Flutter runtime available |
+| Adoption workflow | **NOT PERFORMED** | No Android device / Flutter runtime available |
+| Donation entry | **NOT PERFORMED** | No Android device / Flutter runtime available |
+| PDF printing or export | **NOT PERFORMED** | No Android device / `pdf` + `printing` runtime available |
+| Offline persistence | **NOT PERFORMED** | No Android device / Flutter runtime available |
+
 ## Unresolved Issues (Recorded Honestly)
 1. `flutter analyze`, `flutter test`, and release APK/AAB builds have **not** been executed because Flutter and the Android SDK are not installed/configured on this machine.
 2. Local storage in this offline prototype is **not encrypted** yet (planned for production via secure storage / encrypted SQLite).
