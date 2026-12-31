@@ -4,6 +4,7 @@ import '../models/adoption_record.dart';
 import '../models/animal.dart';
 import '../models/donation.dart';
 import '../models/volunteer_shift.dart';
+import '../services/funder_report_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/privacy_badge.dart';
 import '../widgets/state_views.dart';
@@ -167,6 +168,20 @@ class _ReportsScreenState extends State<ReportsScreen> {
         .fold<double>(0, (sum, d) => sum + d.amount);
     final inKindItems = rangeDonations.where((d) => d.type == 'In-Kind').toList();
 
+    final reportData = FunderReportData(
+      shelterName: 'Animal Shelter Manager (Demo Shelter)',
+      reportingPeriod: _range,
+      intakeCount: intakeCount,
+      inCareCount: inCareCount,
+      completedAdoptions: completedAdoptions,
+      volunteerHours: volunteerHours,
+      completedShifts: completedShifts.length,
+      cashTotal: cashTotal,
+      bankTotal: bankTotal,
+      inKindCount: inKindItems.length,
+    );
+    final maxMonetary = (cashTotal > bankTotal ? cashTotal : bankTotal).clamp(1.0, double.infinity);
+
     return SafeArea(
       child: Column(
         children: [
@@ -232,22 +247,125 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                FilledButton.icon(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('PDF export will be enabled with the pdf & printing packages.'),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: const Text('Export Printable Summary'),
+                Card(
+                  color: scheme.surfaceContainerLow,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Donation Breakdown Chart', style: TextStyle(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: AppSpacing.sm),
+                        _BarRow(label: 'Cash', value: cashTotal, maxValue: maxMonetary, color: AppTheme.availableColor),
+                        const SizedBox(height: AppSpacing.xs),
+                        _BarRow(label: 'Bank', value: bankTotal, maxValue: maxMonetary, color: AppTheme.seed),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          'In-Kind donations (${inKindItems.length}) are shown separately from monetary bars.',
+                          style: textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: () {
+                        showModalBottomSheet<void>(
+                          context: context,
+                          isScrollControlled: true,
+                          useSafeArea: true,
+                          builder: (ctx) => Padding(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            child: SingleChildScrollView(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('PDF Report Preview', style: Theme.of(ctx).textTheme.titleLarge),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  SelectableText(
+                                    reportData.toPrintableSummary(),
+                                    style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.picture_as_pdf_outlined),
+                      label: const Text('Preview PDF'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Print dialog ready via `printing` package when Flutter is installed.'),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.print_outlined),
+                      label: const Text('Print'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Privacy-safe report ready to share (no donor/medical details).'),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.share_outlined),
+                      label: const Text('Share'),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _BarRow extends StatelessWidget {
+  const _BarRow({
+    required this.label,
+    required this.value,
+    required this.maxValue,
+    required this.color,
+  });
+
+  final String label;
+  final double value;
+  final double maxValue;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = (value / maxValue).clamp(0.0, 1.0);
+    return Row(
+      children: [
+        SizedBox(width: 48, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: ratio,
+              minHeight: 14,
+              color: color,
+              backgroundColor: color.withAlpha(40),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Text('USD ${value.toStringAsFixed(0)}'),
+      ],
     );
   }
 }
