@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [eb43dce] - 2026-12-31 13:10:37 IST
+
+- **Progression**: `616259f` --> `f258805` --> `eb43dce`
+- **Old Commit Hash**: `616259f`
+- **New Commit Hash**: `eb43dce`
+- **Timestamp (IST)**: `2026-12-31 13:10:37 IST`
+- **Commit Message**: `Volunteer management and shifts`
+
+### Progression Summary
+Extended `Volunteer` with `availability` and `assignedDuties` while keeping masked minimal contact fields.
+Extended `VolunteerShift` with `maxCapacity`, `substituteFor`, `attendanceStatus`, overlap helper, `withSubstitute`, and `withAttendance`.
+Updated `VolunteersScreen` with a Schedule Shift modal checking overlaps and capacity limits, plus Substitute and Confirm Attendance actions.
+Updated the active Windows keylogger session log at `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged volunteer management and shifts implementation and commit workflow.
+
+---
+
 ## [616259f] - 2026-12-31 13:07:55 IST
 
 - **Progression**: `b3813db` --> `522d270` --> `616259f`
