@@ -210,20 +210,97 @@ class _OperationsScreenState extends State<OperationsScreen> {
     );
   }
 
+  final List<AdoptionRecord> _adoptions = [
+    AdoptionRecord(
+      id: 'ADP-01',
+      animalId: 'SHL-1001',
+      animalName: 'Milo',
+      applicantName: 'Kiran Das (fictional)',
+      applicantContact: 'kiran.demo@adopt.local',
+      applicationDate: DateTime(2026, 12, 27),
+      status: 'Review',
+      responsibleStaff: 'Maya Rao (staff)',
+      stageHistory: [
+        AdoptionStageEntry(
+          stage: 'Enquiry',
+          date: DateTime(2026, 12, 25),
+          staffMember: 'Maya Rao (staff)',
+          note: 'Initial phone enquiry received.',
+        ),
+        AdoptionStageEntry(
+          stage: 'Application',
+          date: DateTime(2026, 12, 27),
+          staffMember: 'Maya Rao (staff)',
+          note: 'Application submitted.',
+        ),
+      ],
+      notes: 'Family home with fenced yard.',
+    ),
+  ];
+
+  Future<void> _updateAdoptionStage(int index) async {
+    final record = _adoptions[index];
+    String selectedStage = record.status;
+    final staffCtrl = TextEditingController(text: record.responsibleStaff);
+    final noteCtrl = TextEditingController();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (dialogCtx, setDialogState) => AlertDialog(
+          title: Text('Update Stage — ${record.animalName}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: selectedStage,
+                decoration: const InputDecoration(labelText: 'Adoption Stage'),
+                items: const ['Enquiry', 'Application', 'Review', 'Approved', 'Completed', 'Rejected']
+                    .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                    .toList(),
+                onChanged: (v) => setDialogState(() => selectedStage = v ?? selectedStage),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextFormField(
+                controller: staffCtrl,
+                decoration: const InputDecoration(labelText: 'Responsible Staff *'),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextFormField(
+                controller: noteCtrl,
+                decoration: const InputDecoration(labelText: 'Stage Note (optional)'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(dialogCtx).pop(false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.of(dialogCtx).pop(true), child: const Text('Continue')),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final staffName = staffCtrl.text.trim().isEmpty ? record.responsibleStaff : staffCtrl.text.trim();
+    final doubleConfirmed = await showSensitiveChangeConfirmation(
+      context,
+      title: 'Confirm Animal Status Change',
+      message: 'Move ${record.animalName} (${record.animalId}) to stage "$selectedStage" '
+          '(recorded by $staffName)? This change will be saved in stage history.',
+      confirmLabel: 'Confirm Change',
+    );
+    if (!doubleConfirmed || !mounted) return;
+    setState(() {
+      _adoptions[index] = record.advanceStage(
+        newStage: selectedStage,
+        staffMember: staffName,
+        note: noteCtrl.text.trim(),
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final adoptions = [
-      AdoptionRecord(
-        id: 'ADP-01',
-        animalId: 'SHL-1001',
-        animalName: 'Milo',
-        applicantName: 'Kiran Das (fictional)',
-        applicantContact: 'kiran.demo@adopt.local',
-        applicationDate: DateTime(2026, 12, 27),
-        status: 'Pending',
-        notes: 'Family home with fenced yard.',
-      ),
-    ];
+    final adoptions = _adoptions;
 
     return DefaultTabController(
       length: 2,
@@ -262,6 +339,7 @@ class _OperationsScreenState extends State<OperationsScreen> {
                     listing: _listing,
                     onEditListing: _editPublicListing,
                     onToggleApproval: _toggleListingApproval,
+                    onUpdateStage: _updateAdoptionStage,
                   ),
                 ],
               ),
@@ -342,12 +420,14 @@ class _AdoptionsTab extends StatelessWidget {
     required this.listing,
     required this.onEditListing,
     required this.onToggleApproval,
+    required this.onUpdateStage,
   });
 
   final List<AdoptionRecord> adoptions;
   final AdoptionListing listing;
   final VoidCallback onEditListing;
   final VoidCallback onToggleApproval;
+  final ValueChanged<int> onUpdateStage;
 
   void _showPublicPreview(BuildContext context) {
     showModalBottomSheet<void>(
@@ -459,22 +539,60 @@ class _AdoptionsTab extends StatelessWidget {
             message: 'Internal adoption applications will appear here.',
           )
         else
-          ...adoptions.map(
-            (a) => Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Card(
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
-                child: ListTile(
-                  title: Text('${a.animalName} (${a.animalId})'),
-                  subtitle: Text(
-                    'Applicant: ${a.applicantName}\n'
-                    'Contact: ${PrivacyMasker.maskEmail(a.applicantContact)}',
+          ...adoptions.asMap().entries.map(
+            (entry) {
+              final idx = entry.key;
+              final a = entry.value;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Card(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${a.animalName} (${a.animalId})',
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                            ),
+                            a.status == 'Completed' || a.status == 'Approved'
+                                ? StatusChip.available(a.status)
+                                : StatusChip.pending(a.status),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Applicant: ${a.applicantName} • ${PrivacyMasker.maskEmail(a.applicantContact)}\n'
+                          'Responsible: ${a.responsibleStaff} • History entries: ${a.stageHistory.length}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        if (a.stageHistory.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            'Last update: ${a.stageHistory.last.stage} by ${a.stageHistory.last.staffMember}'
+                            '${a.stageHistory.last.note.isNotEmpty ? ' — ${a.stageHistory.last.note}' : ''}',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.sm),
+                        OutlinedButton.icon(
+                          onPressed: () => onUpdateStage(idx),
+                          icon: const Icon(Icons.track_changes, size: 18),
+                          label: const Text('Update Stage'),
+                        ),
+                      ],
+                    ),
                   ),
-                  isThreeLine: true,
-                  trailing: StatusChip.pending(a.status),
                 ),
-              ),
-            ),
+              );
+            },
           ),
       ],
     );
