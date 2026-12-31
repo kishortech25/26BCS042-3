@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [278f4c9] - 2026-12-31 13:29:24 IST
+
+- **Progression**: `bd87c12` --> `9b01490` --> `278f4c9`
+- **Old Commit Hash**: `bd87c12`
+- **New Commit Hash**: `278f4c9`
+- **Timestamp (IST)**: `2026-12-31 13:29:24 IST`
+- **Commit Message**: `Printable funder reports`
+
+### Progression Summary
+Added `FunderReportData` and `toPrintableSummary()` in `funder_report_service.dart` with shelter name, reporting period, and explanations of each total.
+Added a Cash vs Bank donation bar chart card (with In-Kind noted separately) in `ReportsScreen`.
+Added Preview PDF, Print, and Share buttons while keeping private donor and medical details excluded by default.
+Updated the active Windows keylogger session log at `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged printable funder reports updates and commit workflow.
+
+---
+
 ## [bd87c12] - 2026-12-31 13:26:38 IST
 
 - **Progression**: `5816cc4` --> `07e01d0` --> `bd87c12`
