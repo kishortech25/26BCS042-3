@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4ce4e2b] - 2026-12-31 13:34:10 IST
+
+- **Progression**: `0883275` --> `f9e5ea7` --> `4ce4e2b`
+- **Old Commit Hash**: `0883275`
+- **New Commit Hash**: `4ce4e2b`
+- **Timestamp (IST)**: `2026-12-31 13:34:10 IST`
+- **Commit Message**: `Privacy and backup`
+
+### Progression Summary
+Added `PrivacyControlsScreen` with Export Data (private fields off by default), local Back Up, and confirmed Delete Data actions.
+Added `PRIVACY.md` documenting Git safety rules, fictional demo data policy, protected categories, and prototype limitations.
+Documented that unencrypted local storage and simulated roles are prototype limitations requiring server-side enforcement in production.
+Updated the active Windows keylogger session log at `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged privacy and backup documentation/screen and commit workflow.
+
+---
+
 ## [0883275] - 2026-12-31 13:31:35 IST
 
 - **Progression**: `278f4c9` --> `49e47ac` --> `0883275`
