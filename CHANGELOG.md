@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b3813db] - 2026-12-31 13:03:56 IST
+
+- **Progression**: `c0a91d1` --> `6919970` --> `b3813db`
+- **Old Commit Hash**: `c0a91d1`
+- **New Commit Hash**: `b3813db`
+- **Timestamp (IST)**: `2026-12-31 13:03:56 IST`
+- **Commit Message**: `Medical records`
+
+### Progression Summary
+Extended `MedicalEvent` with `MedicalEditEntry` audit history, `createdAt`, `medicationInstructions`, and `applyCorrection`.
+Enhanced `MedicalEntryForm` with vet-supplied-only disclaimer, prescribed instructions, and authorised correction mode.
+Updated `AnimalDetailScreen` to display the Medical Log with Add Entry, Edit correction actions, and inline edit history.
+Updated the active Windows keylogger session log at `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged medical records implementation and commit workflow.
+
+---
+
 ## [c0a91d1] - 2026-12-31 13:01:29 IST
 
 - **Progression**: `962857e` --> `ba42d11` --> `c0a91d1`
