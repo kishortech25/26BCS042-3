@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [918ac73] - 2026-12-31 12:24:52 IST
+
+- **Progression**: `b6830f6` --> `c409fa6` --> `918ac73`
+- **Old Commit Hash**: `b6830f6`
+- **New Commit Hash**: `918ac73`
+- **Timestamp (IST)**: `2026-12-31 12:24:52 IST`
+- **Commit Message**: `Project architecture`
+
+### Progression Summary
+Organised Source-Code/lib/ into models, repositories, services, and reusable widgets.
+Added 7 validated Dart models (Animal, IntakeRecord, MedicalEvent, Volunteer, VolunteerShift, Donation, AdoptionRecord) with JSON serialization and foreign-key links.
+Added ShelterRepository interface, IdGenerator, PrivacyMasker, and PrivacyBadge ("Offline Prototype • Fictional Demo Data").
+Updated the active Windows keylogger session log at setup/keylogger/Windows/logs/2026-12-31__12-00-08.log.
+
+### Keylogger Report
+The newest log, setup/keylogger/Windows/logs/2026-12-31__12-00-08.log, added 12 lines during this step.
+It records copying the architecture prompt from WhatsApp in Chrome and pasting it into VS Code.
+It also shows running `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged architecture files and keylogger update.
+
+---
+
 ## [b6830f6] - 2026-12-31 12:21:50 IST
 
 - **Progression**: `17573fd` --> `3bc2d0d` --> `b6830f6`
