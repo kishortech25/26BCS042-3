@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d650527] - 2026-12-31 13:39:06 IST
+
+- **Progression**: `27a6690` --> `6bb886d` --> `d650527`
+- **Old Commit Hash**: `27a6690`
+- **New Commit Hash**: `d650527`
+- **Timestamp (IST)**: `2026-12-31 13:39:06 IST`
+- **Commit Message**: `Performance optimisation`
+
+### Progression Summary
+Added `QueryPaginationHelper` with bounded thumbnail decode hints (`256x256`) for lower-memory Android devices.
+Added `paginate` and `pageCount` helpers with `defaultPageSize = 20` for responsive list rendering as records grow.
+Documented that performance optimisations must not bypass access controls or expose private information.
+Updated the active Windows keylogger session log at `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged performance helper and commit workflow.
+
+---
+
 ## [27a6690] - 2026-12-31 13:37:11 IST
 
 - **Progression**: `4ce4e2b` --> `d9e4ba6` --> `27a6690`
