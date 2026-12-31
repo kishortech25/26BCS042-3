@@ -43,12 +43,13 @@ Persistence: `Source-Code/lib/services/shelter_storage_service.dart` saves and l
 ## Milestones
 | Milestone | Delivers | Screenshot |
 |---|---|---|
-| **M1 — Foundation & Theme** | Update `pubspec.yaml` metadata, Material 3 light/dark theme, privacy badge, bottom nav shell | `02-shell-dashboard.png` |
-| **M2 — Models, Seed Data & Storage** | All 4 models, fictional seed data, `shared_preferences` storage service, `ShelterStore` | — |
-| **M3 — Animals & Care Records** | Animals list, filters, add animal dialog, detail view with care logs | `03-animals.png` |
-| **M4 — Volunteer Scheduling** | Shift list, add shift dialog, completion toggle, masked contact reveal | `04-volunteers.png` |
-| **M5 — Donations & Adoptions** | Operations tabbed screen (Donations + Adoptions), add forms, status updates, masked contacts | `05-operations.png` |
-| **M6 — Reports & Demo Reset** | Summary reports, species/donation breakdown, offline demo notice, reset demo data | `06-reports.png` |
+| **M1 — Foundation & Theme** | Update `pubspec.yaml` metadata, Material 3 light/dark theme, "Fictional Demo Data" privacy badge, bottom nav shell | `02-shell-dashboard.png` |
+| **M2 — Models, Fictional Seed Data & Storage** | Models (`Animal`, `CareLog`, `CareReminder`, `VolunteerShift`, `Donation`, `AdoptionRecord`), clearly labelled fictional animals/volunteers/donors, `shared_preferences` storage service, `ShelterStore` | — |
+| **M3 — Animals, Medical Logs & Reminders** | Animals list, filters, add animal dialog, detail view with medical/care logs and care reminders | `03-animals.png` |
+| **M4 — Volunteer Profiles & Scheduling** | Volunteer profiles, shift list, add shift dialog, completion toggle, masked contact reveal | `04-volunteers.png` |
+| **M5 — Donations & Adoption Listings** | Operations tabbed screen (Donations + Adoptions), add forms, status updates, masked contacts | `05-operations.png` |
+| **M6 — Printable Funder Reports & Demo Reset** | Privacy-safe funder summary report (no raw personal contact info), species/donation breakdown, offline fictional-data notice, reset demo data | `06-reports.png` |
+| **Optional Future Stage — Multi-User Sync** | Server-side authentication, RBAC permissions, encrypted transport, and cloud sync (explicitly out of scope for the offline prototype) | — |
 
 ## Verification (Every Milestone)
 - `flutter analyze` → 0 errors
