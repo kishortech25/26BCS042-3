@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c58ba4f] - 2026-12-31 14:20:52 IST
+
+- **Progression**: `4d9f96f` --> `9257d93` --> `c58ba4f`
+- **Old Commit Hash**: `4d9f96f`
+- **New Commit Hash**: `c58ba4f`
+- **Timestamp (IST)**: `2026-12-31 14:20:52 IST`
+- **Commit Message**: `Release APK and documentation`
+
+### Progression Summary
+Updated `README.md` with the Animal Shelter Manager project overview, features, technologies, demo scope, backend requirements, and setup steps.
+Documented honestly that `flutter analyze`, `flutter test`, physical device tests, and `apk/Animal_Shelter_Manager.apk` could not run without Flutter/Android SDK.
+Included the updated Windows keylogger session log at `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`.
+
+### Keylogger Report
+The newest staged log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged `README.md` documentation update and commit workflow.
+
+---
+
 ## [4d9f96f] - 2026-12-31 13:46:46 IST
 
 - **Progression**: `fa186ab` --> `7a25387` --> `4d9f96f`
