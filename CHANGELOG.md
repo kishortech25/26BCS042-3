@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d80eb1d] - 2026-12-31 12:31:59 IST
+
+- **Progression**: `16152b5` --> `0b8671d` --> `d80eb1d`
+- **Old Commit Hash**: `16152b5`
+- **New Commit Hash**: `d80eb1d`
+- **Timestamp (IST)**: `2026-12-31 12:31:59 IST`
+- **Commit Message**: `Animal profiles`
+
+### Progression Summary
+Added searchable AnimalsScreen with species filter chips and fictional demo animal cards.
+Added AnimalDetailScreen showing photo placeholder, shelter ID, species, age, intake date, care/adoption status, and medical history.
+Used accessible StatusChip labels pairing icons, text, and colour on both screens.
+Updated the active Windows keylogger session log at setup/keylogger/Windows/logs/2026-12-31__12-00-08.log.
+
+### Keylogger Report
+The newest log, setup/keylogger/Windows/logs/2026-12-31__12-00-08.log, added 13 lines during this step.
+It records copying the animal profiles prompt from WhatsApp in Chrome and pasting it into VS Code.
+It also shows running `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged animal profile screens and keylogger update.
+
+---
+
 ## [16152b5] - 2026-12-31 12:29:27 IST
 
 - **Progression**: `d417b4d` --> `ee16669` --> `16152b5`
