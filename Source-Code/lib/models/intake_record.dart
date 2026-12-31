@@ -7,6 +7,8 @@ class IntakeRecord {
     required this.source,
     required this.conditionOnArrival,
     required this.recordedBy,
+    this.identificationDetails = '',
+    this.assignedEnclosure = '',
     this.notes = '',
   });
 
@@ -16,11 +18,15 @@ class IntakeRecord {
   final String source; // Stray, Surrender, Rescue Transfer
   final String conditionOnArrival; // Healthy, Injured, Needs Monitoring
   final String recordedBy;
+  final String identificationDetails; // Microchip, collar/tag, markings
+  final String assignedEnclosure;
   final String notes;
 
   String? validate() {
     if (id.trim().isEmpty) return 'Intake record ID is required.';
     if (animalId.trim().isEmpty) return 'Linked animal ID is required.';
+    if (source.trim().isEmpty) return 'Arrival source is required.';
+    if (assignedEnclosure.trim().isEmpty) return 'Assigned enclosure is required.';
     if (recordedBy.trim().isEmpty) return 'Staff name is required.';
     return null;
   }
@@ -32,6 +38,8 @@ class IntakeRecord {
         'source': source,
         'conditionOnArrival': conditionOnArrival,
         'recordedBy': recordedBy,
+        'identificationDetails': identificationDetails,
+        'assignedEnclosure': assignedEnclosure,
         'notes': notes,
       };
 
@@ -42,6 +50,8 @@ class IntakeRecord {
         source: json['source'] as String,
         conditionOnArrival: json['conditionOnArrival'] as String,
         recordedBy: json['recordedBy'] as String,
+        identificationDetails: (json['identificationDetails'] as String?) ?? '',
+        assignedEnclosure: (json['assignedEnclosure'] as String?) ?? '',
         notes: (json['notes'] as String?) ?? '',
       );
 }

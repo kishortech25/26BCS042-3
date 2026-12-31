@@ -1,21 +1,34 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/animal.dart';
+import '../models/intake_record.dart';
 import '../models/medical_event.dart';
 import '../theme/app_theme.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/privacy_badge.dart';
 import '../widgets/status_chip.dart';
 
 /// Detailed profile screen for a single animal.
-class AnimalDetailScreen extends StatelessWidget {
+class AnimalDetailScreen extends StatefulWidget {
   const AnimalDetailScreen({
     super.key,
     required this.animal,
     this.medicalEvents = const [],
+    this.intakeRecord,
+    this.onStatusChanged,
   });
 
   final Animal animal;
   final List<MedicalEvent> medicalEvents;
+  final IntakeRecord? intakeRecord;
+  final ValueChanged<String>? onStatusChanged;
+
+  @override
+  State<AnimalDetailScreen> createState() => _AnimalDetailScreenState();
+}
+
+class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
+  late String _status = widget.animal.status;
 
   String _formatDate(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -27,8 +40,25 @@ class AnimalDetailScreen extends StatelessWidget {
         _ => StatusChip.medical('Care: $status'),
       };
 
+  Future<void> _updateCareStatus(String? nextStatus) async {
+    if (nextStatus == null || nextStatus == _status) return;
+    final confirmed = await showSensitiveChangeConfirmation(
+      context,
+      title: 'Update Care Status?',
+      message: 'Authorised staff action: change ${widget.animal.name} (${widget.animal.id}) '
+          'from "$_status" to "$nextStatus"?',
+      confirmLabel: 'Update Status',
+    );
+    if (!confirmed || !mounted) return;
+    setState(() => _status = nextStatus);
+    widget.onStatusChanged?.call(nextStatus);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final animal = widget.animal;
+    final medicalEvents = widget.medicalEvents;
+    final intake = widget.intakeRecord;
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -67,7 +97,7 @@ class AnimalDetailScreen extends StatelessWidget {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
-              _statusChip(animal.status),
+              _statusChip(_status),
               StatusChip(
                 label: 'ID: ${animal.id}',
                 icon: Icons.badge_outlined,
@@ -89,11 +119,26 @@ class AnimalDetailScreen extends StatelessWidget {
                   _InfoRow(label: 'Breed', value: animal.breed),
                   _InfoRow(label: 'Estimated Age', value: animal.ageLabel),
                   _InfoRow(label: 'Sex', value: animal.sex),
-                  _InfoRow(label: 'Intake Date', value: _formatDate(animal.intakeDate)),
-                  _InfoRow(label: 'Care Status', value: animal.status),
+                  _InfoRow(label: 'Arrival Date', value: _formatDate(animal.intakeDate)),
+                  if (animal.assignedEnclosure.isNotEmpty)
+                    _InfoRow(label: 'Enclosure', value: animal.assignedEnclosure),
+                  if (animal.identificationDetails.isNotEmpty)
+                    _InfoRow(label: 'Identification', value: animal.identificationDetails),
+                  _InfoRow(label: 'Care Status', value: _status),
+                  const SizedBox(height: AppSpacing.md),
+                  DropdownButtonFormField<String>(
+                    initialValue: _status,
+                    decoration: const InputDecoration(
+                      labelText: 'Update Care Status (Authorised Staff)',
+                    ),
+                    items: const ['In Care', 'Available', 'Pending Adoption', 'Adopted']
+                        .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                        .toList(),
+                    onChanged: _updateCareStatus,
+                  ),
                   if (animal.notes.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.sm),
-                    Text('Care Notes', style: textTheme.labelLarge),
+                    Text('Condition & Care Notes', style: textTheme.labelLarge),
                     const SizedBox(height: 2),
                     Text(animal.notes, style: textTheme.bodyMedium),
                   ],
@@ -101,6 +146,26 @@ class AnimalDetailScreen extends StatelessWidget {
               ),
             ),
           ),
+          if (intake != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Card(
+              color: scheme.surfaceContainerLow,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Intake Record (${intake.id})', style: textTheme.titleMedium),
+                    const SizedBox(height: AppSpacing.sm),
+                    _InfoRow(label: 'Source', value: intake.source),
+                    _InfoRow(label: 'Arrival Cond.', value: intake.conditionOnArrival),
+                    _InfoRow(label: 'Enclosure', value: intake.assignedEnclosure),
+                    _InfoRow(label: 'Recorded By', value: intake.recordedBy),
+                  ],
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.lg),
           Text('Medical History', style: textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm),

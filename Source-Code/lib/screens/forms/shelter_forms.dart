@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/adoption_record.dart';
 import '../../models/animal.dart';
 import '../../models/donation.dart';
+import '../../models/intake_record.dart';
 import '../../models/medical_event.dart';
 import '../../models/volunteer_shift.dart';
 import '../../services/id_generator.dart';
@@ -45,10 +46,18 @@ class _DatePickerField extends StatelessWidget {
   }
 }
 
-/// 1. Animal Intake Form
+/// 1. Animal Intake Form (prevents duplicate shelter IDs and captures intake metadata).
 class AnimalIntakeForm extends StatefulWidget {
-  const AnimalIntakeForm({super.key, required this.onSaved});
+  const AnimalIntakeForm({
+    super.key,
+    required this.onSaved,
+    this.onIntakeSaved,
+    this.existingShelterIds = const [],
+  });
+
   final ValueChanged<Animal> onSaved;
+  final void Function(Animal animal, IntakeRecord intake)? onIntakeSaved;
+  final List<String> existingShelterIds;
 
   @override
   State<AnimalIntakeForm> createState() => _AnimalIntakeFormState();
@@ -56,38 +65,77 @@ class AnimalIntakeForm extends StatefulWidget {
 
 class _AnimalIntakeFormState extends State<AnimalIntakeForm> {
   final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _shelterIdCtrl;
   final _nameCtrl = TextEditingController();
   final _breedCtrl = TextEditingController();
   final _ageCtrl = TextEditingController();
+  final _idDetailsCtrl = TextEditingController();
+  final _enclosureCtrl = TextEditingController();
+  final _recordedByCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
   String _species = 'Dog';
   String _sex = 'Unknown';
   String _status = 'In Care';
+  String _source = 'Stray';
+  String _condition = 'Healthy';
   DateTime _intakeDate = DateTime.now();
 
   @override
+  void initState() {
+    super.initState();
+    _shelterIdCtrl = TextEditingController(text: IdGenerator.next('SHL'));
+  }
+
+  @override
   void dispose() {
+    _shelterIdCtrl.dispose();
     _nameCtrl.dispose();
     _breedCtrl.dispose();
     _ageCtrl.dispose();
+    _idDetailsCtrl.dispose();
+    _enclosureCtrl.dispose();
+    _recordedByCtrl.dispose();
     _notesCtrl.dispose();
     super.dispose();
   }
 
+  bool _isDuplicateShelterId(String id) {
+    final normalized = id.trim().toLowerCase();
+    return widget.existingShelterIds.any((e) => e.trim().toLowerCase() == normalized);
+  }
+
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final shelterId = _shelterIdCtrl.text.trim();
     final animal = Animal(
-      id: IdGenerator.next('SHL'),
+      id: shelterId,
       name: _nameCtrl.text.trim(),
       species: _species,
       breed: _breedCtrl.text.trim().isEmpty ? 'Mixed' : _breedCtrl.text.trim(),
-      ageLabel: _ageCtrl.text.trim().isEmpty ? 'Unknown' : _ageCtrl.text.trim(),
+      ageLabel: _ageCtrl.text.trim(),
       sex: _sex,
       status: _status,
       intakeDate: _intakeDate,
+      identificationDetails: _idDetailsCtrl.text.trim(),
+      assignedEnclosure: _enclosureCtrl.text.trim(),
       notes: _notesCtrl.text.trim(),
     );
-    widget.onSaved(animal);
+    final intake = IntakeRecord(
+      id: IdGenerator.next('INT'),
+      animalId: shelterId,
+      intakeDate: _intakeDate,
+      source: _source,
+      conditionOnArrival: _condition,
+      recordedBy: _recordedByCtrl.text.trim(),
+      identificationDetails: _idDetailsCtrl.text.trim(),
+      assignedEnclosure: _enclosureCtrl.text.trim(),
+      notes: _notesCtrl.text.trim(),
+    );
+    if (widget.onIntakeSaved != null) {
+      widget.onIntakeSaved!(animal, intake);
+    } else {
+      widget.onSaved(animal);
+    }
   }
 
   @override
@@ -99,6 +147,19 @@ class _AnimalIntakeFormState extends State<AnimalIntakeForm> {
         shrinkWrap: true,
         children: [
           Text('Animal Intake Form', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _shelterIdCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Shelter ID *',
+              helperText: 'Must be unique across all animals',
+            ),
+            validator: (v) {
+              if (v == null || v.trim().isEmpty) return 'Shelter ID is required.';
+              if (_isDuplicateShelterId(v)) return 'Duplicate Shelter ID. Enter a unique ID.';
+              return null;
+            },
+          ),
           const SizedBox(height: AppSpacing.md),
           TextFormField(
             controller: _nameCtrl,
@@ -122,7 +183,8 @@ class _AnimalIntakeFormState extends State<AnimalIntakeForm> {
           const SizedBox(height: AppSpacing.md),
           TextFormField(
             controller: _ageCtrl,
-            decoration: const InputDecoration(labelText: 'Estimated Age (e.g., 2 years)'),
+            decoration: const InputDecoration(labelText: 'Estimated Age * (e.g., 2 years)'),
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter an estimated age.' : null,
           ),
           const SizedBox(height: AppSpacing.md),
           DropdownButtonFormField<String>(
@@ -134,6 +196,53 @@ class _AnimalIntakeFormState extends State<AnimalIntakeForm> {
             onChanged: (v) => setState(() => _sex = v ?? 'Unknown'),
           ),
           const SizedBox(height: AppSpacing.md),
+          _DatePickerField(
+            label: 'Arrival Date *',
+            date: _intakeDate,
+            onPick: (d) => setState(() => _intakeDate = d),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DropdownButtonFormField<String>(
+            initialValue: _source,
+            decoration: const InputDecoration(labelText: 'Arrival Source *'),
+            items: const ['Stray', 'Surrender', 'Rescue Transfer', 'Born in Shelter']
+                .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                .toList(),
+            onChanged: (v) => setState(() => _source = v ?? 'Stray'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DropdownButtonFormField<String>(
+            initialValue: _condition,
+            decoration: const InputDecoration(labelText: 'Condition on Arrival *'),
+            items: const ['Healthy', 'Injured', 'Needs Monitoring', 'Critical']
+                .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                .toList(),
+            onChanged: (v) => setState(() => _condition = v ?? 'Healthy'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _idDetailsCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Identification Details',
+              hintText: 'Microchip #, collar/tag, distinctive markings',
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _enclosureCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Assigned Enclosure *',
+              hintText: 'e.g., Kennel A1, Cat Suite 2',
+            ),
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please assign an enclosure.' : null,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: _recordedByCtrl,
+            decoration: const InputDecoration(labelText: 'Recorded By (Staff Name) *'),
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter the staff name.' : null,
+          ),
+          const SizedBox(height: AppSpacing.md),
           DropdownButtonFormField<String>(
             initialValue: _status,
             decoration: const InputDecoration(labelText: 'Initial Care Status *'),
@@ -143,16 +252,10 @@ class _AnimalIntakeFormState extends State<AnimalIntakeForm> {
             onChanged: (v) => setState(() => _status = v ?? 'In Care'),
           ),
           const SizedBox(height: AppSpacing.md),
-          _DatePickerField(
-            label: 'Intake Date *',
-            date: _intakeDate,
-            onPick: (d) => setState(() => _intakeDate = d),
-          ),
-          const SizedBox(height: AppSpacing.md),
           TextFormField(
             controller: _notesCtrl,
             maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Intake Notes'),
+            decoration: const InputDecoration(labelText: 'Condition & Intake Notes'),
           ),
           const SizedBox(height: AppSpacing.lg),
           FilledButton.icon(

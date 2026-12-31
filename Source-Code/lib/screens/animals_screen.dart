@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/animal.dart';
+import '../models/intake_record.dart';
 import '../models/medical_event.dart';
 import '../theme/app_theme.dart';
 import '../widgets/privacy_badge.dart';
 import '../widgets/status_chip.dart';
 import 'animal_detail_screen.dart';
+import 'forms/shelter_forms.dart';
 
 /// Searchable list of animal cards (fictional demo data) linking to [AnimalDetailScreen].
 class AnimalsScreen extends StatefulWidget {
@@ -80,9 +82,40 @@ class _AnimalsScreenState extends State<AnimalsScreen> {
     ),
   ];
 
+  late final List<Animal> _animals = widget.animals != null ? List.of(widget.animals!) : _defaultAnimals;
+  final Map<String, IntakeRecord> _intakeRecords = {};
+
+  void _openIntakeForm() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
+        child: AnimalIntakeForm(
+          existingShelterIds: _animals.map((a) => a.id).toList(),
+          onSaved: (animal) {
+            setState(() => _animals.insert(0, animal));
+            Navigator.of(sheetContext).pop();
+          },
+          onIntakeSaved: (animal, intake) {
+            setState(() {
+              _animals.insert(0, animal);
+              _intakeRecords[animal.id] = intake;
+            });
+            Navigator.of(sheetContext).pop();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Intake saved for ${animal.name} (${animal.id}).')),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final allAnimals = widget.animals ?? _defaultAnimals;
+    final allAnimals = _animals;
     final allEvents = widget.medicalEvents ?? _defaultEvents;
 
     final filtered = allAnimals.where((a) {
@@ -96,61 +129,83 @@ class _AnimalsScreenState extends State<AnimalsScreen> {
       return matchesSpecies && matchesQuery;
     }).toList();
 
-    return SafeArea(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Animals', style: Theme.of(context).textTheme.headlineSmall),
-                const SizedBox(height: AppSpacing.xs),
-                const PrivacyBadge(),
-                const SizedBox(height: AppSpacing.md),
-                TextField(
-                  decoration: const InputDecoration(
-                    hintText: 'Search by name, shelter ID, species, or breed',
-                    prefixIcon: Icon(Icons.search),
+    return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openIntakeForm,
+        icon: const Icon(Icons.add),
+        label: const Text('Intake Animal'),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Animals', style: Theme.of(context).textTheme.headlineSmall),
+                  const SizedBox(height: AppSpacing.xs),
+                  const PrivacyBadge(),
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    decoration: const InputDecoration(
+                      hintText: 'Search by name, shelter ID, species, or breed',
+                      prefixIcon: Icon(Icons.search),
+                    ),
+                    onChanged: (v) => setState(() => _query = v),
                   ),
-                  onChanged: (v) => setState(() => _query = v),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  children: ['All', 'Dog', 'Cat', 'Rabbit'].map((species) {
-                    return ChoiceChip(
-                      label: Text(species),
-                      selected: _speciesFilter == species,
-                      onSelected: (_) => setState(() => _speciesFilter = species),
-                    );
-                  }).toList(),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: filtered.isEmpty
-                ? const Center(child: Text('No animals match your search.'))
-                : ListView.separated(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-                    itemBuilder: (context, index) {
-                      final animal = filtered[index];
-                      final events = allEvents.where((e) => e.animalId == animal.id).toList();
-                      return _AnimalCard(
-                        animal: animal,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => AnimalDetailScreen(animal: animal, medicalEvents: events),
-                          ),
-                        ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    children: ['All', 'Dog', 'Cat', 'Rabbit'].map((species) {
+                      return ChoiceChip(
+                        label: Text(species),
+                        selected: _speciesFilter == species,
+                        onSelected: (_) => setState(() => _speciesFilter = species),
                       );
-                    },
+                    }).toList(),
                   ),
-          ),
-        ],
+                ],
+              ),
+            ),
+            Expanded(
+              child: filtered.isEmpty
+                  ? const Center(child: Text('No animals match your search.'))
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        AppSpacing.md,
+                        AppSpacing.md,
+                        88,
+                      ),
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
+                      itemBuilder: (context, index) {
+                        final animal = filtered[index];
+                        final events = allEvents.where((e) => e.animalId == animal.id).toList();
+                        return _AnimalCard(
+                          animal: animal,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => AnimalDetailScreen(
+                                animal: animal,
+                                medicalEvents: events,
+                                intakeRecord: _intakeRecords[animal.id],
+                                onStatusChanged: (newStatus) {
+                                  final idx = _animals.indexWhere((a) => a.id == animal.id);
+                                  if (idx != -1) {
+                                    setState(() => _animals[idx] = _animals[idx].copyWith(status: newStatus));
+                                  }
+                                },
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
