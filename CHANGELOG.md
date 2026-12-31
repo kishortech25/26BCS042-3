@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [938cea3] - 2026-12-31 13:12:54 IST
+
+- **Progression**: `eb43dce` --> `5500969` --> `938cea3`
+- **Old Commit Hash**: `eb43dce`
+- **New Commit Hash**: `938cea3`
+- **Timestamp (IST)**: `2026-12-31 13:12:54 IST`
+- **Commit Message**: `Donation tracking`
+
+### Progression Summary
+Extended `Donation` with `currency`, `quantityLabel`, `isAnonymous`, `isRestricted`, `restrictionNote`, and `correctionCount`.
+Updated `DonationForm` to support Cash, Bank, and In-Kind entries (record-keeping only, no payment processing) plus corrections.
+Converted `OperationsScreen` to a stateful view with Record Donation, edit/correction controls, and anonymous/restricted display.
+Updated the active Windows keylogger session log at `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged donation tracking updates and commit workflow.
+
+---
+
 ## [eb43dce] - 2026-12-31 13:10:37 IST
 
 - **Progression**: `616259f` --> `f258805` --> `eb43dce`
