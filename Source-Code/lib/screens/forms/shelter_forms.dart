@@ -542,10 +542,16 @@ class _VolunteerShiftFormState extends State<VolunteerShiftForm> {
   }
 }
 
-/// 4. Donation Form
+/// 4. Donation Form (record-keeping only; no payment processing).
 class DonationForm extends StatefulWidget {
-  const DonationForm({super.key, required this.onSaved});
+  const DonationForm({
+    super.key,
+    required this.onSaved,
+    this.existingDonation,
+  });
+
   final ValueChanged<Donation> onSaved;
+  final Donation? existingDonation;
 
   @override
   State<DonationForm> createState() => _DonationFormState();
@@ -553,84 +559,188 @@ class DonationForm extends StatefulWidget {
 
 class _DonationFormState extends State<DonationForm> {
   final _formKey = GlobalKey<FormState>();
-  final _donorCtrl = TextEditingController();
-  final _emailCtrl = TextEditingController();
-  final _amountCtrl = TextEditingController();
-  final _purposeCtrl = TextEditingController(text: 'General Care');
-  String _type = 'Cash';
-  DateTime _date = DateTime.now();
+  late final TextEditingController _donorCtrl;
+  late final TextEditingController _emailCtrl;
+  late final TextEditingController _amountCtrl;
+  late final TextEditingController _quantityCtrl;
+  late final TextEditingController _purposeCtrl;
+  late final TextEditingController _restrictionCtrl;
+  late String _type;
+  late String _currency;
+  late DateTime _date;
+  late bool _isAnonymous;
+  late bool _isRestricted;
+
+  bool get _isCorrection => widget.existingDonation != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.existingDonation;
+    _donorCtrl = TextEditingController(text: d?.donorName ?? '');
+    _emailCtrl = TextEditingController(text: d?.donorEmail ?? '');
+    _amountCtrl = TextEditingController(text: d != null && d.amount > 0 ? d.amount.toStringAsFixed(0) : '');
+    _quantityCtrl = TextEditingController(text: d?.quantityLabel ?? '');
+    _purposeCtrl = TextEditingController(text: d?.purpose ?? 'General Care');
+    _restrictionCtrl = TextEditingController(text: d?.restrictionNote ?? '');
+    _type = d?.type ?? 'Cash';
+    _currency = d?.currency ?? 'USD';
+    _date = d?.date ?? DateTime.now();
+    _isAnonymous = d?.isAnonymous ?? false;
+    _isRestricted = d?.isRestricted ?? false;
+  }
 
   @override
   void dispose() {
     _donorCtrl.dispose();
     _emailCtrl.dispose();
     _amountCtrl.dispose();
+    _quantityCtrl.dispose();
     _purposeCtrl.dispose();
+    _restrictionCtrl.dispose();
     super.dispose();
   }
 
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final parsedAmount = double.tryParse(_amountCtrl.text.trim()) ?? 0;
+    final prev = widget.existingDonation;
     widget.onSaved(
       Donation(
-        id: IdGenerator.next('DON'),
-        donorName: _donorCtrl.text.trim(),
-        donorEmail: _emailCtrl.text.trim(),
-        amount: double.parse(_amountCtrl.text.trim()),
+        id: prev?.id ?? IdGenerator.next('DON'),
+        donorName: _isAnonymous ? '' : _donorCtrl.text.trim(),
+        donorEmail: _isAnonymous ? '' : _emailCtrl.text.trim(),
+        amount: parsedAmount,
         type: _type,
+        currency: _currency,
+        quantityLabel: _type == 'In-Kind' ? _quantityCtrl.text.trim() : '',
         date: _date,
         purpose: _purposeCtrl.text.trim().isEmpty ? 'General Care' : _purposeCtrl.text.trim(),
+        isAnonymous: _isAnonymous,
+        isRestricted: _isRestricted,
+        restrictionNote: _isRestricted ? _restrictionCtrl.text.trim() : '',
+        correctionCount: prev != null ? prev.correctionCount + 1 : 0,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Form(
       key: _formKey,
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         shrinkWrap: true,
         children: [
-          Text('Donation Form', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.md),
-          TextFormField(
-            controller: _donorCtrl,
-            decoration: const InputDecoration(labelText: 'Donor Name (fictional) *'),
-            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter a donor name.' : null,
+          Text(
+            _isCorrection ? 'Correct Donation Entry' : 'Record Donation',
+            style: Theme.of(context).textTheme.titleLarge,
           ),
-          const SizedBox(height: AppSpacing.md),
-          TextFormField(
-            controller: _emailCtrl,
-            keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: 'Donor Email (masked in lists)'),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          TextFormField(
-            controller: _amountCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Amount *'),
-            validator: (v) {
-              final parsed = double.tryParse(v?.trim() ?? '');
-              if (parsed == null || parsed <= 0) return 'Enter a valid amount greater than zero.';
-              return null;
-            },
+          const SizedBox(height: AppSpacing.xs),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+            ),
+            child: const Text(
+              'For recording donations only — no payment processing is performed.',
+              style: TextStyle(fontSize: 12),
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           DropdownButtonFormField<String>(
             initialValue: _type,
             decoration: const InputDecoration(labelText: 'Donation Type *'),
-            items: const ['Cash', 'Card', 'In-Kind']
+            items: const ['Cash', 'Bank', 'In-Kind']
                 .map((s) => DropdownMenuItem(value: s, child: Text(s)))
                 .toList(),
             onChanged: (v) => setState(() => _type = v ?? 'Cash'),
           ),
+          const SizedBox(height: AppSpacing.sm),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Anonymous Donor'),
+            value: _isAnonymous,
+            onChanged: (v) => setState(() => _isAnonymous = v ?? false),
+          ),
+          if (!_isAnonymous) ...[
+            TextFormField(
+              controller: _donorCtrl,
+              decoration: const InputDecoration(labelText: 'Donor Name (optional fictional)'),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextFormField(
+              controller: _emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(labelText: 'Donor Email (optional, masked in lists)'),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          if (_type == 'In-Kind') ...[
+            TextFormField(
+              controller: _quantityCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Quantity / Item Description *',
+                hintText: 'e.g., 10 bags of dog food',
+              ),
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? 'Please describe the in-kind quantity or items.'
+                  : null,
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          Row(
+            children: [
+              SizedBox(
+                width: 110,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _currency,
+                  decoration: const InputDecoration(labelText: 'Currency'),
+                  items: const ['USD', 'INR', 'EUR', 'GBP']
+                      .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                      .toList(),
+                  onChanged: (v) => setState(() => _currency = v ?? 'USD'),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: TextFormField(
+                  controller: _amountCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: _type == 'In-Kind' ? 'Estimated Value (optional)' : 'Amount *',
+                  ),
+                  validator: (v) {
+                    if (_type == 'In-Kind' && (v == null || v.trim().isEmpty)) return null;
+                    final parsed = double.tryParse(v?.trim() ?? '');
+                    if (parsed == null || parsed <= 0) return 'Enter an amount > 0.';
+                    return null;
+                  },
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.md),
           TextFormField(
             controller: _purposeCtrl,
-            decoration: const InputDecoration(labelText: 'Purpose'),
+            decoration: const InputDecoration(labelText: 'Purpose *'),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Restricted Fund'),
+            value: _isRestricted,
+            onChanged: (v) => setState(() => _isRestricted = v ?? false),
+          ),
+          if (_isRestricted) ...[
+            TextFormField(
+              controller: _restrictionCtrl,
+              decoration: const InputDecoration(labelText: 'Restriction Note (e.g., Surgery Fund only)'),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           _DatePickerField(
             label: 'Donation Date *',
             date: _date,
@@ -640,7 +750,7 @@ class _DonationFormState extends State<DonationForm> {
           FilledButton.icon(
             onPressed: _submit,
             icon: const Icon(Icons.volunteer_activism_outlined),
-            label: const Text('Record Donation'),
+            label: Text(_isCorrection ? 'Save Correction' : 'Record Donation'),
           ),
         ],
       ),

@@ -8,35 +8,82 @@ import '../widgets/privacy_badge.dart';
 import '../widgets/state_views.dart';
 import '../widgets/status_chip.dart';
 
+import 'forms/shelter_forms.dart';
+
 /// Donations & Adoptions screen keeping internal staff records separate from public previews.
-class OperationsScreen extends StatelessWidget {
+class OperationsScreen extends StatefulWidget {
   const OperationsScreen({super.key, this.initialTab = 0});
 
   final int initialTab;
 
   @override
-  Widget build(BuildContext context) {
-    final donations = [
-      Donation(
-        id: 'DON-01',
-        donorName: 'Priya Menon (fictional)',
-        donorEmail: 'priya.demo@donor.local',
-        amount: 250,
-        type: 'Card',
-        date: DateTime(2026, 12, 20),
-        purpose: 'Medical Fund',
-      ),
-      Donation(
-        id: 'DON-02',
-        donorName: 'Green Paws Club (fictional)',
-        donorEmail: 'club@demo.local',
-        amount: 400,
-        type: 'Cash',
-        date: DateTime(2026, 12, 26),
-        purpose: 'Food & Supplies',
-      ),
-    ];
+  State<OperationsScreen> createState() => _OperationsScreenState();
+}
 
+class _OperationsScreenState extends State<OperationsScreen> {
+  final List<Donation> _donations = [
+    Donation(
+      id: 'DON-01',
+      donorName: 'Priya Menon (fictional)',
+      donorEmail: 'priya.demo@donor.local',
+      amount: 250,
+      currency: 'USD',
+      type: 'Bank',
+      date: DateTime(2026, 12, 20),
+      purpose: 'Medical Fund',
+      isRestricted: true,
+      restrictionNote: 'Emergency vet care only',
+    ),
+    Donation(
+      id: 'DON-02',
+      donorName: 'Green Paws Club (fictional)',
+      donorEmail: 'club@demo.local',
+      amount: 400,
+      currency: 'USD',
+      type: 'Cash',
+      date: DateTime(2026, 12, 26),
+      purpose: 'Food & Supplies',
+    ),
+    Donation(
+      id: 'DON-03',
+      donorName: '',
+      donorEmail: '',
+      amount: 0,
+      currency: 'USD',
+      type: 'In-Kind',
+      quantityLabel: '10 bags of dog food',
+      date: DateTime(2026, 12, 29),
+      purpose: 'Food & Supplies',
+      isAnonymous: true,
+    ),
+  ];
+
+  void _openDonationForm({Donation? existing, int? index}) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetCtx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx).viewInsets.bottom),
+        child: DonationForm(
+          existingDonation: existing,
+          onSaved: (saved) {
+            setState(() {
+              if (index != null) {
+                _donations[index] = saved;
+              } else {
+                _donations.insert(0, saved);
+              }
+            });
+            Navigator.of(sheetCtx).pop();
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final adoptions = [
       AdoptionRecord(
         id: 'ADP-01',
@@ -52,7 +99,7 @@ class OperationsScreen extends StatelessWidget {
 
     return DefaultTabController(
       length: 2,
-      initialIndex: initialTab,
+      initialIndex: widget.initialTab,
       child: SafeArea(
         child: Column(
           children: [
@@ -77,7 +124,11 @@ class OperationsScreen extends StatelessWidget {
             Expanded(
               child: TabBarView(
                 children: [
-                  _DonationsTab(donations: donations),
+                  _DonationsTab(
+                    donations: _donations,
+                    onAdd: () => _openDonationForm(),
+                    onEdit: (idx, d) => _openDonationForm(existing: d, index: idx),
+                  ),
                   _AdoptionsTab(adoptions: adoptions),
                 ],
               ),
@@ -90,34 +141,64 @@ class OperationsScreen extends StatelessWidget {
 }
 
 class _DonationsTab extends StatelessWidget {
-  const _DonationsTab({required this.donations});
+  const _DonationsTab({
+    required this.donations,
+    required this.onAdd,
+    required this.onEdit,
+  });
+
   final List<Donation> donations;
+  final VoidCallback onAdd;
+  final void Function(int index, Donation donation) onEdit;
 
   @override
   Widget build(BuildContext context) {
-    if (donations.isEmpty) {
-      return const EmptyStateView(
-        icon: Icons.volunteer_activism_outlined,
-        title: 'No donations recorded',
-        message: 'Record a fictional donation to track totals offline.',
-      );
-    }
-    return ListView.separated(
+    return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
-      itemCount: donations.length,
-      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) {
-        final d = donations[index];
-        return Card(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
-          child: ListTile(
-            leading: const Icon(Icons.volunteer_activism_outlined, color: AppTheme.seed),
-            title: Text('${d.donorName} — \$${d.amount.toStringAsFixed(0)}'),
-            subtitle: Text('${d.type} • ${d.purpose}\n${PrivacyMasker.maskEmail(d.donorEmail)}'),
-            isThreeLine: true,
-          ),
-        );
-      },
+      children: [
+        FilledButton.icon(
+          onPressed: onAdd,
+          icon: const Icon(Icons.add),
+          label: const Text('Record Donation (No Payment Processing)'),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (donations.isEmpty)
+          const EmptyStateView(
+            icon: Icons.volunteer_activism_outlined,
+            title: 'No donations recorded',
+            message: 'Record a fictional donation to track totals offline.',
+          )
+        else
+          ...donations.asMap().entries.map((entry) {
+            final idx = entry.key;
+            final d = entry.value;
+            final valueLabel = d.type == 'In-Kind' && d.quantityLabel.isNotEmpty
+                ? d.quantityLabel
+                : '${d.currency} ${d.amount.toStringAsFixed(0)}';
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Card(
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                child: ListTile(
+                  leading: const Icon(Icons.volunteer_activism_outlined, color: AppTheme.seed),
+                  title: Text('${d.displayDonor} — $valueLabel'),
+                  subtitle: Text(
+                    '${d.type} • ${d.purpose}'
+                    '${d.isRestricted ? ' • Restricted' : ''}'
+                    '${!d.isAnonymous && d.donorEmail.isNotEmpty ? '\n${PrivacyMasker.maskEmail(d.donorEmail)}' : ''}'
+                    '${d.correctionCount > 0 ? '\nCorrections: ${d.correctionCount}' : ''}',
+                  ),
+                  isThreeLine: true,
+                  trailing: IconButton(
+                    tooltip: 'Correct entry',
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () => onEdit(idx, d),
+                  ),
+                ),
+              ),
+            );
+          }),
+      ],
     );
   }
 }
