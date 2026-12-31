@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/privacy_badge.dart';
 import '../widgets/status_chip.dart';
+import 'care_reminders_screen.dart';
 import 'forms/shelter_forms.dart';
 
 /// Detailed profile screen for a single animal.
@@ -90,7 +91,20 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(animal.name)),
+      appBar: AppBar(
+        title: Text(animal.name),
+        actions: [
+          IconButton(
+            tooltip: 'Care reminders',
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => CareRemindersScreen(animalIdFilter: animal.id),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
