@@ -1,40 +1,28 @@
-# <App Name>
+# Animal Shelter Manager
 
-> **Chest No:** `<Chest Number>`  
+> **Chest No:** `26BCS042-3`  
 > **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
+> **Target Release Artifact:** `apk/Animal_Shelter_Manager.apk` *(not built yet in this environment — Flutter/Android SDK missing)*  
+> **Status:** Offline Prototype (Fictional Demo Data)
 
 ---
 
-## Description
+## Project Overview
 
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
-
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
+Animal Shelter Manager is an offline-first student prototype for organising day-to-day animal shelter work. It brings animal intake and care records, vet-supplied medical logs, care reminders, volunteer profiles and shift scheduling, donation tracking (record-keeping only, no payment processing), adoption listings and workflows, and privacy-safe funder reports into one Material 3 application. All sample data is fictional and clearly labelled, private contact details are masked in list views, and multi-user synchronisation is deferred to a future server-authenticated backend.
 
 ---
 
-## Outcome
+## Key Features
 
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
+- **Dashboard & KPIs:** Summary cards for animals in care, upcoming medical appointments, open volunteer shifts, adoption progress, and donation totals by date range.
+- **Animal Intake & Profiles:** Searchable animal list (by shelter ID, name, species, breed) with status/availability/intake-date filters, duplicate shelter ID prevention, intake records (source, condition, enclosure, identification), and authorised care-status updates.
+- **Medical Log & Care Reminders:** Vet/staff-supplied entries with prescribed medication instructions, follow-up dates, authorised corrections retaining edit history (`MedicalEditEntry`), and local reminders clearly distinguishing overdue, upcoming, and completed tasks (with a notice that reminders are not proof of care).
+- **Volunteer Profiles & Shift Scheduling:** Minimal masked contact details, availability, assigned duties, shift overlap and capacity checks, substitutions, and attendance confirmation.
+- **Donation Tracking:** Record Cash, Bank, and In-Kind donations with currency, quantity, anonymous donor toggle, restricted funds, and corrections — no payment processing.
+- **Adoption Listings & Workflow:** Editable public-facing previews requiring staff and photo approval before publishing, separate from internal adoption workflow tracking (`Enquiry` → `Application` → `Review` → `Approved` → `Completed`/`Rejected`) with stage history.
+- **Reports & Privacy-Safe PDF Preview:** Reconciled totals calculated directly from underlying records, Cash & Bank shown separately from In-Kind donations, visual breakdown bar chart, print/share/PDF preview options, and private donor/medical info excluded by default.
+- **Role-Aware Demo & Privacy Controls:** Simulated Manager/Staff/Volunteer views (`RoleDemoScreen`), user-controlled export/backup/delete (`PrivacyControlsScreen`), `ShelterError` recovery guidance, and `QueryPaginationHelper` for lower-memory Android devices.
 
 ---
 
@@ -42,126 +30,56 @@
 
 | Category | Technology / Tool |
 |---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
+| **Framework & Language** | Flutter, Dart (`sdk: ^3.14.3`) |
+| **UI & Design** | Material 3 (`material_ui: ^1.14.0`), light/dark themes, accessible `StatusChip` (icon + text + colour) |
+| **Local Storage** | `shared_preferences: ^2.5.3` (offline JSON; encrypted SQLite/secure storage recommended for production) |
+| **Recommended Free Packages** | `sqflite` + `path`, `image_picker`, `flutter_local_notifications` + `timezone`, `pdf` + `printing` |
+| **Testing & Linting** | `flutter_test`, `flutter_lints: ^6.0.0` |
 | **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
 
 ---
 
-## Key Features
+## Demo Scope & Backend Requirements
 
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
+- **Current Scope:** Offline single-device prototype using **fictional demo data**. Roles in `RoleDemoScreen` are simulated locally for preview only.
+- **Future Backend Requirements (Production):** Authenticated multi-user access, server-enforced role-based permissions (hiding screens in the app is not sufficient security), encrypted transport (HTTPS/TLS), and encrypted local/cloud storage.
+- See [PRIVACY.md](PRIVACY.md) for Git safety rules (no passwords, API keys, real personal records, or private animal photos).
+
+---
+
+## Setup & Release APK Build Steps
+
+1. Install **Flutter SDK**, **Android SDK** (with `adb` and platform-tools), and **JDK 17+**.
+2. Clone this repository and navigate to `Source-Code/`:
+   ```bash
+   cd Source-Code
+   flutter pub get
+   ```
+3. Verify code quality and run automated tests:
+   ```bash
+   flutter analyze
+   flutter test
+   ```
+4. Build the release APK and copy it to `apk/`:
+   ```bash
+   flutter build apk --release
+   copy build\app\outputs\flutter-apk\app-release.apk ..\apk\Animal_Shelter_Manager.apk
+   ```
+
+---
+
+## Test Results & Verification Status
+
+See [VERIFICATION.md](VERIFICATION.md) for the full honest audit:
+- `flutter analyze`: **NOT RUN** (Flutter SDK not installed on `PATH` in this environment)
+- `flutter test`: **NOT RUN** (Flutter SDK not installed on `PATH`)
+- `flutter build apk --release` (`apk/Animal_Shelter_Manager.apk`): **NOT BUILT** (Flutter, Android SDK, and `gradlew.bat` are missing in this environment)
+- Physical Android device testing: **NOT PERFORMED** (no `adb` / connected device available)
 
 ---
 
 ## Screenshots
 
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
-
----
-
-## Latest Release & APK
-
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
-
----
-
-## Project Structure
-
-```text
-.
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
-├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
-```
-
----
-
-## Getting Started (How to Run)
-
-### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
-- Git
-
-### Run Locally
-```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
-
-# 2. Install Flutter dependencies
-cd Source-Code
-flutter pub get
-
-# 3. Run the app
-flutter run
-```
-
-### Build Release APK
-```bash
-cd Source-Code
-flutter build apk --release
-```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
-
----
-
-## Testing & Verification
-
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
-
----
-
-## Limitations & Future Scope
-
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
-
----
-
-## Changelog
-
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+| App Shell |
+| :---: |
+| ![App Shell](assets/screenshots/01-app-shell.png) |
