@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [616259f] - 2026-12-31 13:07:55 IST
+
+- **Progression**: `b3813db` --> `522d270` --> `616259f`
+- **Old Commit Hash**: `b3813db`
+- **New Commit Hash**: `616259f`
+- **Timestamp (IST)**: `2026-12-31 13:07:55 IST`
+- **Commit Message**: `Care reminders`
+
+### Progression Summary
+Added `CareReminder` model with `CareReminderStatus` (`overdue`, `upcoming`, `completed`), `reschedule`, and `markCompleted`.
+Added `CareRemindersScreen` with filter chips, accessible status chips, reschedule/complete actions, and proof-of-care disclaimer.
+Linked `CareRemindersScreen` from the `AnimalDetailScreen` app bar filtered to the selected animal.
+Updated the active Windows keylogger session log at `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged care reminders feature and commit workflow.
+
+---
+
 ## [b3813db] - 2026-12-31 13:03:56 IST
 
 - **Progression**: `c0a91d1` --> `6919970` --> `b3813db`
