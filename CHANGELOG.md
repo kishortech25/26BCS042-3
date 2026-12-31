@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0883275] - 2026-12-31 13:31:35 IST
+
+- **Progression**: `278f4c9` --> `49e47ac` --> `0883275`
+- **Old Commit Hash**: `278f4c9`
+- **New Commit Hash**: `0883275`
+- **Timestamp (IST)**: `2026-12-31 13:31:35 IST`
+- **Commit Message**: `Roles and synchronisation`
+
+### Progression Summary
+Added `DemoRole` model defining simulated Manager, Staff, and Volunteer views plus server-restricted capabilities.
+Added `RoleDemoScreen` with role switcher chips and visible-feature/server-restriction breakdowns.
+Included explicit disclaimer that roles are simulated locally and real multi-user permissions must be enforced by the server.
+Updated the active Windows keylogger session log at `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged role-aware demo screens and commit workflow.
+
+---
+
 ## [278f4c9] - 2026-12-31 13:29:24 IST
 
 - **Progression**: `bd87c12` --> `9b01490` --> `278f4c9`
