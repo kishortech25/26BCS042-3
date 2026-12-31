@@ -20,6 +20,9 @@ class VolunteersScreen extends StatefulWidget {
 }
 
 class _VolunteersScreenState extends State<VolunteersScreen> {
+  String _shiftStatusFilter = 'All';
+  bool _upcomingOnly = false;
+
   final List<Volunteer> _volunteers = const [
     Volunteer(
       id: 'VOL-01',
@@ -256,8 +259,35 @@ class _VolunteersScreenState extends State<VolunteersScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Text('Scheduled Shifts', style: textTheme.titleMedium),
+                  const SizedBox(height: AppSpacing.xs),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      ...['All', 'Scheduled', 'Attended', 'Substituted'].map((st) {
+                        return ChoiceChip(
+                          label: Text(st),
+                          selected: _shiftStatusFilter == st,
+                          onSelected: (_) => setState(() => _shiftStatusFilter = st),
+                        );
+                      }),
+                      FilterChip(
+                        label: const Text('Today / Upcoming'),
+                        selected: _upcomingOnly,
+                        onSelected: (v) => setState(() => _upcomingOnly = v),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: AppSpacing.sm),
-                  ..._shifts.asMap().entries.map((entry) {
+                  ..._shifts.asMap().entries.where((entry) {
+                    final s = entry.value;
+                    final matchesStatus =
+                        _shiftStatusFilter == 'All' || s.attendanceStatus == _shiftStatusFilter;
+                    final today = DateTime.now();
+                    final startOfToday = DateTime(today.year, today.month, today.day);
+                    final matchesDate = !_upcomingOnly || !s.date.isBefore(startOfToday);
+                    return matchesStatus && matchesDate;
+                  }).map((entry) {
                     final idx = entry.key;
                     final s = entry.value;
                     return Padding(

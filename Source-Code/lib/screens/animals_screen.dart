@@ -23,6 +23,9 @@ class AnimalsScreen extends StatefulWidget {
 class _AnimalsScreenState extends State<AnimalsScreen> {
   String _query = '';
   String _speciesFilter = 'All';
+  String _statusFilter = 'All';
+  String _intakeDateFilter = 'All Dates';
+  bool _availableOnly = false;
 
   late final List<Animal> _defaultAnimals = [
     Animal(
@@ -118,15 +121,24 @@ class _AnimalsScreenState extends State<AnimalsScreen> {
     final allAnimals = _animals;
     final allEvents = widget.medicalEvents ?? _defaultEvents;
 
+    final now = DateTime.now();
     final filtered = allAnimals.where((a) {
       final matchesSpecies = _speciesFilter == 'All' || a.species == _speciesFilter;
+      final matchesStatus = _statusFilter == 'All' || a.status == _statusFilter;
+      final matchesAvailability = !_availableOnly || a.status == 'Available';
+      final ageDays = now.difference(a.intakeDate).inDays;
+      final matchesDate = switch (_intakeDateFilter) {
+        'Last 30 Days' => ageDays <= 30,
+        'Last 90 Days' => ageDays <= 90,
+        _ => true,
+      };
       final q = _query.trim().toLowerCase();
       final matchesQuery = q.isEmpty ||
           a.name.toLowerCase().contains(q) ||
           a.id.toLowerCase().contains(q) ||
           a.breed.toLowerCase().contains(q) ||
           a.species.toLowerCase().contains(q);
-      return matchesSpecies && matchesQuery;
+      return matchesSpecies && matchesStatus && matchesAvailability && matchesDate && matchesQuery;
     }).toList();
 
     return Scaffold(
@@ -157,13 +169,49 @@ class _AnimalsScreenState extends State<AnimalsScreen> {
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: AppSpacing.sm,
-                    children: ['All', 'Dog', 'Cat', 'Rabbit'].map((species) {
-                      return ChoiceChip(
-                        label: Text(species),
-                        selected: _speciesFilter == species,
-                        onSelected: (_) => setState(() => _speciesFilter = species),
-                      );
-                    }).toList(),
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      ...['All', 'Dog', 'Cat', 'Rabbit'].map((species) {
+                        return ChoiceChip(
+                          label: Text(species),
+                          selected: _speciesFilter == species,
+                          onSelected: (_) => setState(() => _speciesFilter = species),
+                        );
+                      }),
+                      FilterChip(
+                        label: const Text('Available Only'),
+                        selected: _availableOnly,
+                        onSelected: (v) => setState(() => _availableOnly = v),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        ...['All', 'In Care', 'Available', 'Pending Adoption'].map((st) {
+                          return Padding(
+                            padding: const EdgeInsets.only(right: AppSpacing.xs),
+                            child: ChoiceChip(
+                              label: Text(st == 'All' ? 'Any Status' : st),
+                              selected: _statusFilter == st,
+                              onSelected: (_) => setState(() => _statusFilter = st),
+                            ),
+                          );
+                        }),
+                        ...['All Dates', 'Last 30 Days', 'Last 90 Days'].map((d) {
+                          return Padding(
+                            padding: const EdgeInsets.only(right: AppSpacing.xs),
+                            child: ChoiceChip(
+                              label: Text(d),
+                              selected: _intakeDateFilter == d,
+                              onSelected: (_) => setState(() => _intakeDateFilter = d),
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
                   ),
                 ],
               ),

@@ -351,7 +351,7 @@ class _OperationsScreenState extends State<OperationsScreen> {
   }
 }
 
-class _DonationsTab extends StatelessWidget {
+class _DonationsTab extends StatefulWidget {
   const _DonationsTab({
     required this.donations,
     required this.onAdd,
@@ -363,24 +363,66 @@ class _DonationsTab extends StatelessWidget {
   final void Function(int index, Donation donation) onEdit;
 
   @override
+  State<_DonationsTab> createState() => _DonationsTabState();
+}
+
+class _DonationsTabState extends State<_DonationsTab> {
+  String _typeFilter = 'All';
+  bool _restrictedOnly = false;
+  bool _last30Days = false;
+
+  @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final filtered = widget.donations.asMap().entries.where((entry) {
+      final d = entry.value;
+      final matchesType = _typeFilter == 'All' || d.type == _typeFilter;
+      final matchesRestricted = !_restrictedOnly || d.isRestricted;
+      final matchesDate = !_last30Days || now.difference(d.date).inDays <= 30;
+      return matchesType && matchesRestricted && matchesDate;
+    }).toList();
+
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
         FilledButton.icon(
-          onPressed: onAdd,
+          onPressed: widget.onAdd,
           icon: const Icon(Icons.add),
           label: const Text('Record Donation (No Payment Processing)'),
         ),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            ...['All', 'Cash', 'Bank', 'In-Kind'].map((t) {
+              return ChoiceChip(
+                label: Text(t),
+                selected: _typeFilter == t,
+                onSelected: (_) => setState(() => _typeFilter = t),
+              );
+            }),
+            FilterChip(
+              label: const Text('Restricted'),
+              selected: _restrictedOnly,
+              onSelected: (v) => setState(() => _restrictedOnly = v),
+            ),
+            FilterChip(
+              label: const Text('Last 30 Days'),
+              selected: _last30Days,
+              onSelected: (v) => setState(() => _last30Days = v),
+            ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.md),
-        if (donations.isEmpty)
+        if (filtered.isEmpty)
           const EmptyStateView(
             icon: Icons.volunteer_activism_outlined,
-            title: 'No donations recorded',
-            message: 'Record a fictional donation to track totals offline.',
+            title: 'No matching donations',
+            message: 'Adjust your filters or record a new donation offline.',
           )
         else
-          ...donations.asMap().entries.map((entry) {
+          ...filtered.map((entry) {
             final idx = entry.key;
             final d = entry.value;
             final valueLabel = d.type == 'In-Kind' && d.quantityLabel.isNotEmpty
@@ -403,7 +445,7 @@ class _DonationsTab extends StatelessWidget {
                   trailing: IconButton(
                     tooltip: 'Correct entry',
                     icon: const Icon(Icons.edit_outlined),
-                    onPressed: () => onEdit(idx, d),
+                    onPressed: () => widget.onEdit(idx, d),
                   ),
                 ),
               ),

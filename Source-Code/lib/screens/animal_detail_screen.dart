@@ -32,6 +32,7 @@ class AnimalDetailScreen extends StatefulWidget {
 class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
   late String _status = widget.animal.status;
   late final List<MedicalEvent> _medicalEvents = List.of(widget.medicalEvents);
+  String _medicalFilter = 'All';
 
   String _formatDate(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -219,6 +220,18 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: ['All', 'Follow-up Due', 'Completed', 'Vaccination', 'Medication'].map((f) {
+              return ChoiceChip(
+                label: Text(f),
+                selected: _medicalFilter == f,
+                onSelected: (_) => setState(() => _medicalFilter = f),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: AppSpacing.xs),
           if (medicalEvents.isEmpty)
             const Card(
               child: Padding(
@@ -227,7 +240,16 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
               ),
             )
           else
-            ...medicalEvents.asMap().entries.map(
+            ...medicalEvents.asMap().entries.where((entry) {
+              final e = entry.value;
+              return switch (_medicalFilter) {
+                'Follow-up Due' => !e.completed && e.nextDueDate != null,
+                'Completed' => e.completed,
+                'Vaccination' => e.type == 'Vaccination',
+                'Medication' => e.type == 'Medication',
+                _ => true,
+              };
+            }).map(
               (entry) {
                 final idx = entry.key;
                 final event = entry.value;
