@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [35ecf75] - 2026-12-31 12:05:35 IST
+
+- **Progression**: `e3ddb45` --> `35ecf75`
+- **Old Commit Hash**: `e3ddb45`
+- **New Commit Hash**: `35ecf75`
+- **Timestamp (IST)**: `2026-12-31 12:05:35 IST`
+- **Commit Message**: `Project overview`
+
+### Progression Summary
+Added three new Windows keylogger session log files under setup/keylogger/Windows/logs/.
+These include 2026-12-31__10-46-49.log, 2026-12-31__11-26-07.log, and 2026-12-31__12-00-08.log.
+No application source code or documentation files were staged in this commit.
+This commit captures the latest session activity leading up to the "Project overview" checkpoint.
+
+### Keylogger Report
+The newest log, setup/keylogger/Windows/logs/2026-12-31__12-00-08.log, records this session in VS Code and Chrome.
+It shows typing and deleting the start of the "Animal Shelter Manager" overview, then copying text from WhatsApp into VS Code.
+It also captures running `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged keylogger files and the "Project overview" commit workflow.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
