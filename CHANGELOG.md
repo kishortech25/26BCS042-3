@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [defb515] - 2026-12-31 13:15:39 IST
+
+- **Progression**: `938cea3` --> `585a279` --> `defb515`
+- **Old Commit Hash**: `938cea3`
+- **New Commit Hash**: `defb515`
+- **Timestamp (IST)**: `2026-12-31 13:15:39 IST`
+- **Commit Message**: `Adoption listings`
+
+### Progression Summary
+Added `AdoptionListing` model with only public-safe fields (`species`, `observedTemperament`, `careRequirements`, `availability`, approval flags).
+Updated `OperationsScreen` Adoptions tab with editable public listing preview, staff-approved photo toggle, and approval confirmation before publishing.
+Ensured confidential internal records, medical details, and private contact info remain excluded from public previews.
+Updated the active Windows keylogger session log at `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged adoption listings implementation and commit workflow.
+
+---
+
 ## [938cea3] - 2026-12-31 13:12:54 IST
 
 - **Progression**: `eb43dce` --> `5500969` --> `938cea3`
