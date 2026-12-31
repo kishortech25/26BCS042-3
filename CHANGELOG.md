@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [27a6690] - 2026-12-31 13:37:11 IST
+
+- **Progression**: `4ce4e2b` --> `d9e4ba6` --> `27a6690`
+- **Old Commit Hash**: `4ce4e2b`
+- **New Commit Hash**: `27a6690`
+- **Timestamp (IST)**: `2026-12-31 13:37:11 IST`
+- **Commit Message**: `Error handling`
+
+### Progression Summary
+Added `error_recovery_service.dart` defining `ShelterError` with clear user-facing messages and next-step recovery guidance.
+Covered missing photos, duplicate animal IDs, invalid donation amounts, overlapping shifts, failed PDF exports, and database errors.
+Set `preservesUnsavedWork = true` by default to support safe recovery from failures.
+Updated the active Windows keylogger session log at `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`.
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-33.log`, was updated with activity from this checkpoint.
+It records staging changes with `git add .` and invoking `/commit-progression-changelog-builder` with a pasted commit message.
+Overall, the log matches the staged error handling helper and commit workflow.
+
+---
+
 ## [4ce4e2b] - 2026-12-31 13:34:10 IST
 
 - **Progression**: `0883275` --> `f9e5ea7` --> `4ce4e2b`
